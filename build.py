@@ -1,0 +1,148 @@
+#!/usr/bin/env python3
+import os, json
+ROOT=os.path.join(os.path.dirname(__file__),"site")
+BASE="https://bypassai.online"
+TOOL='''<section class="tool" id="tool"><div class="tabs">
+<button class="tab on" data-tab="check">Pre-check</button><button class="tab" data-tab="polish">Polish</button></div>
+<label for="draft"><strong>Your draft</strong></label>
+<textarea id="draft" placeholder="Paste a paragraph or two. Free checks cover up to 500 words; free polish up to 300."></textarea>
+<div class="row"><span class="muted" id="wc">0 words</span>
+<span id="toneRow" hidden><label>Tone <select id="tone"><option value="standard">Natural</option>
+<option value="academic">Formal</option><option value="creative">Expressive</option></select></label></span>
+<button class="btn" id="checkBtn">Check my draft</button>
+<button class="btn" id="polishBtn" hidden>Polish for clarity</button>
+<span class="muted" id="status" role="status"></span></div>
+<div id="output"></div>
+<p class="muted">Your text is analysed for editing signals. Estimates only — not a verdict, and not any institution's score. We do not store drafts by default.</p></section>'''
+def page(path,title,desc,body,schema=None):
+    canon=BASE+path
+    sch=f'<script type="application/ld+json">{json.dumps(schema)}</script>' if schema else ""
+    html=f'''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{title}</title><meta name="description" content="{desc}">
+<link rel="canonical" href="{canon}"><meta name="robots" content="index,follow">
+<meta property="og:title" content="{title}"><meta property="og:description" content="{desc}">
+<meta property="og:url" content="{canon}"><meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/style.css">{sch}</head><body>
+<header><div class="wrap"><a class="logo" href="/">Draft<b>Lens</b></a>
+<nav><a class="hide" href="/how-it-works/">How it works</a><a class="hide" href="/turnitin-ai-detector/">Score guide</a>
+<a href="/pricing/">Pricing</a><span id="auth"></span></nav></div></header>
+<main class="wrap">{body}</main>
+<footer><div class="wrap"><div class="foot">
+<div><h4>Tools</h4><ul><li><a href="/ai-detector/">AI detector pre-check</a></li><li><a href="/ai-checker/">AI checker</a></li><li><a href="/polish/">Text polisher</a></li></ul></div>
+<div><h4>Guides</h4><ul><li><a href="/turnitin-ai-detector/">Turnitin AI detector, explained</a></li><li><a href="/ai-score-meaning/">What an AI score means</a></li><li><a href="/ai-detection-false-positive/">False positives</a></li><li><a href="/how-it-works/">How it works</a></li></ul></div>
+<div><h4>Company</h4><ul><li><a href="/pricing/">Pricing</a></li><li><a href="/terms/">Terms</a></li><li><a href="/privacy/">Privacy</a></li><li><a href="/refund-policy/">Refund policy</a></li></ul></div>
+<div><h4>Contact</h4><ul><li><!--email_off--><a href="mailto:hello@bypassai.online">hello@bypassai.online</a><!--/email_off--></li></ul></div>
+</div><p class="muted" style="color:#b9b29c">DraftLens is an independent editing tool. Not affiliated with Turnitin or any institution. Scores here are editing estimates and cannot prove or disprove authorship.</p>
+</div></footer><script src="/assets/app.js" defer></script></body></html>'''
+    d=os.path.join(ROOT,path.strip("/")) if path!="/" else ROOT
+    os.makedirs(d,exist_ok=True)
+    open(os.path.join(d,"index.html"),"w").write(html)
+
+faq=lambda items:{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+ {"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}} for q,a in items]}
+
+page("/","DraftLens — Check your draft before you submit",
+ "Pre-check your draft for machine-like phrasing, understand what AI scores mean, and polish the voice. Editing estimates only, no verdicts.",
+ f'''<section class="hero"><h1>Check your draft before you submit.</h1>
+<p class="lede">See which sentences read as stock, machine-like phrasing, understand what the numbers do and do not mean, then polish the voice until it sounds like you.</p>
+<p class="notice"><strong>An editing second opinion, not a verdict.</strong> DraftLens is independent and not affiliated with Turnitin or any institution. We never promise any institution's score, and this tool is not for disguising work that is not yours.</p>
+{TOOL}</section>
+<section><h2>How the loop works</h2><div class="grid">
+<div class="card"><h3>1. Pre-check</h3><p>Sentence-by-sentence annotation, like a tutor's margin notes: stock phrases, even pacing, missing specifics.</p></div>
+<div class="card"><h3>2. Understand</h3><p>Plain-language guides to <a href="/ai-score-meaning/">what scores mean</a> and <a href="/ai-detection-false-positive/">why good writing gets flagged</a>.</p></div>
+<div class="card"><h3>3. Polish &amp; compare</h3><p>Clarity revision in three tones, with citations and terms protected, then a before/after band comparison.</p></div>
+</div></section>
+<section><h2>Questions</h2>
+<h3>Will this tell me my institution's score?</h3><p>No. Different systems use different models, and none can be reproduced from outside. We show editing signals in your text, in bands rather than false precision.</p>
+<h3>Is my draft stored?</h3><p>Checks run on signal analysis and drafts are not stored by default. Polish sends the text you submit to our editing model and returns the revision.</p>
+<h3>What should I do with a high band?</h3><p>Revise the flagged sentences with your own examples, sources, and phrasing. Specifics are both better writing and the clearest sign of authorship. Keep your drafts and notes.</p>
+</section>''',faq([("Will this tell me my institution's score?","No. DraftLens shows editing signals in bands, not any institution's score."),
+("Is my draft stored?","Drafts are not stored by default.")]))
+page("/pricing/","Pricing — DraftLens","Free pre-checks and polish, Pro monthly and yearly plans with larger word allowances.",
+'''<article style="max-width:none"><h1>Pricing</h1><p class="lede">Start free. Upgrade when drafts get longer than a taste.</p>
+<div class="grid">
+<div class="card"><h3>Free</h3><div class="price">$0</div><ul><li>5 pre-checks / month, up to 500 words</li><li>5 polishes / month, up to 300 words</li><li>1 tone (Natural, Formal, or Expressive)</li><li>Sentence annotation &amp; score guides</li></ul><a class="btn" href="/#tool">Start free</a></div>
+<div class="card"><h3>Pro Monthly</h3><div class="price">$12.99<span class="muted">/mo</span></div><ul><li>30,000 words / month, check + polish</li><li>All tones, 1 voice profile</li><li>Document upload &amp; report export</li><li>Before/after history</li></ul><a class="btn" href="mailto:hello@bypassai.online?subject=Pro%20Monthly">Pro — $12.99/mo</a></div>
+<div class="card best"><span class="badge">Best value</span><h3>Pro Yearly</h3><div class="price">$99<span class="muted">/yr</span></div><ul><li>60,000 words / month, check + polish</li><li>All tones, 5 voice profiles</li><li>Batch up to 10 documents, glossary</li><li>Priority support</li></ul><a class="btn" href="mailto:hello@bypassai.online?subject=Pro%20Yearly">Pro — $99/yr</a></div>
+</div><p class="muted">Paid checkout is being finalised; email us and we will enable your plan manually. Subscriptions auto-renew until cancelled. Cancel any time by emailing hello@bypassai.online with subject “Cancel Pro” at least 24 hours before renewal; access runs to the end of the paid period. 14-day refund on unused plans — see the <a href="/refund-policy/">refund policy</a>.</p>
+<h2>Pricing questions</h2><h3>Why word allowances?</h3><p>Editing models cost money per word, so plans are sized by words rather than unlimited promises we could not keep.</p>
+<h3>Does Pro change my score?</h3><p>No plan changes any institution's score. Pro gives you more room to revise, longer documents, and your history.</p></article>''')
+page("/how-it-works/","How DraftLens works","Pre-check, understand, polish, compare — the editing loop and its limits.",
+f'''<article><h1>How it works</h1>
+<p>DraftLens is built like a writing-centre session, in four steps.</p>
+<h2>1. Pre-check</h2><p>Paste up to 500 words free. Each sentence is annotated for editing signals: stock phrasing, uniform pacing, and missing specifics such as names, numbers, and examples. Results are shown as a Low / Mixed / High band with an estimated range — bands, because a single precise-looking percentage would claim accuracy no outside tool has.</p>
+<h2>2. Understand</h2><p>Read <a href="/ai-score-meaning/">what AI scores mean</a> and the <a href="/turnitin-ai-detector/">guide to institutional detectors</a>. Similarity percentages and AI-writing percentages measure different things, and neither proves authorship.</p>
+<h2>3. Polish</h2><p>Choose Natural, Formal, or Expressive. Citations, numbers, and technical terms are protected during revision. The goal is clarity and your voice, not disguise.</p>
+<h2>4. Compare</h2><p>See the before/after band, read the revision aloud, and restore anything that no longer sounds like you. Keep process drafts — they are your best evidence of authorship.</p>
+{TOOL}</article>''')
+page("/turnitin-ai-detector/","Turnitin AI detector, explained — what the percentage means",
+ "What an institutional AI-writing percentage means, why small percentages may not display, false positives, and how to pre-check your own draft.",
+f'''<article><h1>Turnitin AI detector, explained</h1>
+<p class="notice">DraftLens is independent and <strong>not affiliated with Turnitin</strong>. This guide describes, in general terms, how institutional AI-writing indicators are commonly presented so you can read yours calmly. It cannot reproduce or predict any institution's result.</p>
+<h2>What the percentage is</h2><p>An AI-writing percentage is a model's estimate of how much of a document resembles machine-generated text. It is not a plagiarism score: similarity reports compare your text against sources, while AI indicators look at phrasing patterns. A high value is a prompt for a human conversation, not proof of misconduct.</p>
+<h2>Why small percentages may not show</h2><p>Institutions configure thresholds, and very low values are often displayed as an asterisk or suppressed, because estimates near zero are unreliable. If your report shows no percentage, that usually means “below the display threshold”, not a hidden accusation.</p>
+<h2>Why honest writing gets flagged</h2><p>Formulaic genres, lab-report conventions, heavy editing, and non-native phrasing can all look machine-like to a model. Research has found high false-positive rates for non-native English writing, which is why many institutions treat the indicator as one signal among several. See <a href="/ai-detection-false-positive/">false positives</a>.</p>
+<h2>Before you submit</h2><p>Pre-check your own draft for stock phrasing, add your specifics and sources, and keep dated drafts and notes. Then read <a href="/ai-score-meaning/">what scores mean</a>.</p>
+{TOOL}</article>''',faq([("Can DraftLens predict a Turnitin percentage?","No. DraftLens is independent, not affiliated with Turnitin, and shows editing signals only."),
+("What does a low or missing percentage mean?","It usually means the estimate is below the institution's display threshold.")]))
+page("/ai-detector/","AI detector pre-check — sentence-by-sentence signals",
+ "Paste a draft and see sentence-level machine-like phrasing signals in Low, Mixed, or High bands.",
+f'''<article style="max-width:none"><h1>AI detector pre-check</h1>
+<p class="lede">An editing read of your draft: which sentences sound stock, and why. Bands instead of false precision.</p>{TOOL}
+<h2>What we look at</h2><p>Stock transitions and clichés, sentence-length uniformity, and the absence of specifics. First-person voice and concrete detail pull the other way. No signal here proves who wrote a sentence — together they show where a reader might stumble.</p></article>''')
+page("/ai-checker/","AI checker — citations, specifics, and voice",
+ "Check a draft for machine-like phrasing, protected citations, and missing specifics before submission.",
+f'''<article style="max-width:none"><h1>AI checker</h1>
+<p class="lede">The same pre-check, framed as a submission checklist: citations intact, specifics present, voice your own.</p>{TOOL}
+<h2>Submission checklist</h2><ul><li>Citations and numbers survive revision — polish protects them.</li><li>Every general claim has a specific example or source.</li><li>Transitions vary; no paragraph opens the same way twice.</li><li>You can explain every sentence aloud. If not, rewrite it.</li></ul></article>''')
+page("/ai-score-meaning/","What an AI score means — bands, ranges, and limits",
+ "How to read AI-writing percentages and bands, why the same text scores differently, and what to do next.",
+'''<article><h1>What an AI score means</h1>
+<p>An AI score is a probability-flavoured estimate from one model, trained on particular data, at one moment. Change the model, the text length, or a few sentences, and the number moves. That is why DraftLens reports <strong>bands with ranges</strong> instead of a single dramatic percentage.</p>
+<h2>Reading the bands</h2><p><strong>Low:</strong> few machine-like signals; the writing reads specific and varied. <strong>Mixed:</strong> some stock phrasing and even pacing; a light edit helps. <strong>High:</strong> many stock phrases and uniform pacing; revise the flagged sentences in your own words.</p>
+<h2>Why the same essay scores differently everywhere</h2><p>Systems differ in training data, thresholds, minimum lengths, and how they treat quotations and references. None of them observes you writing. Treat any single number as a weather report, not a court ruling.</p>
+<h2>What to do with a worrying score</h2><p>Do not chase the number. Add your evidence, examples, and reasoning; vary sentence rhythm naturally; keep drafts. If you are questioned, process evidence — notes, outlines, version history — matters far more than another detector's opinion. See <a href="/ai-detection-false-positive/">false positives</a> and the <a href="/turnitin-ai-detector/">institutional detector guide</a>.</p></article>''')
+page("/ai-detection-false-positive/","AI detection false positives — why good writing gets flagged",
+ "Non-native phrasing, formulaic genres, and heavy editing can trigger AI indicators. What the research says and how to respond.",
+'''<article><h1>AI detection false positives</h1>
+<p>False positives are not rare edge cases. A Stanford study found detectors flagged a large share of essays by non-native English writers, while rarely flagging native-speaker writing. Formulaic genres — lab reports, legal boilerplate, methods sections — also resemble model output because both follow conventions.</p>
+<h2>Why it happens</h2><p>Models learn surface patterns: predictable transitions, even sentence lengths, generic vocabulary. Writers who learned English through textbooks, or who edited heavily for clarity, often produce exactly those patterns honestly.</p>
+<h2>If you are flagged</h2><ul><li>Stay calm and ask what evidence, beyond the indicator, is being considered.</li><li>Bring process evidence: outlines, notes, sources, dated drafts, version history.</li><li>Be ready to explain your argument and choices aloud.</li><li>Do not run your work through disguise tools; that creates the very problem you are denying.</li></ul>
+<h2>Before submission</h2><p>Use the <a href="/ai-detector/">pre-check</a> to find stock phrasing, then revise with specifics. Read <a href="/ai-score-meaning/">what scores mean</a>.</p></article>''')
+page("/polish/","AI text polisher — clarity revision in three tones",
+ "Polish a draft for clarity and voice in Natural, Formal, or Expressive tone, with citations and terms protected.",
+f'''<article style="max-width:none"><h1>Text polisher</h1>
+<p class="lede">Clarity revision that keeps your meaning, citations, and terms — then compare the signal band before and after.</p>{TOOL}
+<h2>Tones</h2><p><strong>Natural</strong> for everyday clarity. <strong>Formal</strong> for reports and applications. <strong>Expressive</strong> when the draft reads flat. Whichever you choose, read the result aloud and put back anything that is not your voice.</p></article>''')
+page("/terms/","Terms of use — DraftLens","Terms for the DraftLens editing tool: acceptable use, subscriptions, cancellation, liability.",
+'''<article><h1>Terms of use</h1><p class="muted">Last updated 20 December 2026.</p>
+<h2>The service</h2><p>DraftLens provides text pre-check estimates and clarity revision. Estimates are editing signals only; they do not determine authorship and do not predict any institution's result. DraftLens is not affiliated with Turnitin or any educational institution.</p>
+<h2>Acceptable use</h2><p>You may use DraftLens to revise and understand your own writing. You must not use it to disguise work that is not yours, to misrepresent authorship, or to evade academic-integrity processes. Accounts used that way may be closed.</p>
+<h2>Subscriptions and cancellation</h2><p>Pro Monthly is $12.99/month and Pro Yearly is $99/year, auto-renewing until cancelled. Cancel by emailing hello@bypassai.online with subject “Cancel Pro” at least 24 hours before renewal; access continues to the end of the paid period and no pro-rata refund applies. Free allowances are 5 pre-checks and 5 polishes per month within the stated word limits.</p>
+<h2>Refunds</h2><p>Unused paid plans may be refunded within 14 days; see the <a href="/refund-policy/">refund policy</a>.</p>
+<h2>Liability</h2><p>The service is provided as-is. To the extent permitted by law, our liability is limited to fees paid in the preceding 12 months. Breach of these terms may result in suspension or termination without refund.</p>
+<h2>Contact</h2><p><!--email_off--><a href="mailto:hello@bypassai.online">hello@bypassai.online</a><!--/email_off--></p></article>''')
+page("/privacy/","Privacy — DraftLens","What DraftLens collects, zero-retention defaults for drafts, and your choices.",
+'''<article><h1>Privacy</h1><p class="muted">Last updated 20 December 2026.</p>
+<h2>Your drafts</h2><p>Pre-checks analyse signals in your browser session. Polish sends the text you submit to our editing model provider to produce the revision. Drafts are not stored by default and are not used to train our models. Do not paste confidential material you are not permitted to share with a processor.</p>
+<h2>Account data</h2><p>If you sign in with Google we receive your name, email, and profile picture to operate your account and plan. We do not sell personal data.</p>
+<h2>Cookies and analytics</h2><p>We use essential storage for sign-in and free-usage counters. Analytics, if enabled, are aggregate.</p>
+<h2>Contact</h2><p>Questions or deletion requests: <!--email_off--><a href="mailto:hello@bypassai.online">hello@bypassai.online</a><!--/email_off--></p></article>''')
+page("/refund-policy/","Refund policy — DraftLens","14-day refunds on unused Pro plans and how to request one.",
+'''<article><h1>Refund policy</h1><p class="muted">Last updated 20 December 2026.</p>
+<p>Pro Monthly ($12.99/month) and Pro Yearly ($99/year) may be refunded in full within 14 days of purchase if the plan's word allowance is unused. After use, or after 14 days, subscriptions run to the end of the paid period when cancelled.</p>
+<p>Request a refund by emailing <!--email_off--><a href="mailto:hello@bypassai.online">hello@bypassai.online</a><!--/email_off--> from your account email with subject “Refund”. Approved refunds return to the original payment method.</p></article>''')
+# 404, sitemap, robots, llms, redirects, manifest
+open(os.path.join(ROOT,"404.html"),"w").write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>Not found — DraftLens</title><link rel="stylesheet" href="/assets/style.css"></head><body><main class="wrap"><article><h1>Page not found</h1><p><a href="/">Back to the pre-check</a></p></article></main></body></html>')
+paths=["/","/pricing/","/how-it-works/","/turnitin-ai-detector/","/ai-detector/","/ai-checker/","/ai-score-meaning/","/ai-detection-false-positive/","/polish/","/terms/","/privacy/","/refund-policy/"]
+open(os.path.join(ROOT,"sitemap.xml"),"w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+
+ "".join(f"<url><loc>{BASE}{p}</loc></url>\n" for p in paths)+"</urlset>\n")
+open(os.path.join(ROOT,"robots.txt"),"w").write(f"User-agent: *\nAllow: /\nSitemap: {BASE}/sitemap.xml\n")
+open(os.path.join(ROOT,"llms.txt"),"w").write("# DraftLens\nIndependent draft pre-check and clarity polish. Editing estimates only; not affiliated with Turnitin.\nFree: 5 checks/mo (500 words), 5 polishes/mo (300 words). Pro $12.99/mo 30k words; $99/yr 60k words.\nPages: "+", ".join(BASE+p for p in paths)+"\nContact: hello@bypassai.online\n")
+open(os.path.join(ROOT,"_redirects"),"w").write("/academic/ / 301\n/academic / 301\n/blog/bypass-gptzero/ /turnitin-ai-detector/ 301\n/blog/bypass-gptzero /turnitin-ai-detector/ 301\n")
+open(os.path.join(ROOT,"manifest.json"),"w").write(json.dumps({"name":"DraftLens","short_name":"DraftLens","start_url":"/","display":"standalone","background_color":"#fbf9f4","theme_color":"#14342b"}))
+print("built",len(paths),"pages")
