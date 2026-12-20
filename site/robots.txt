@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://bypassai.online/sitemap.xml
