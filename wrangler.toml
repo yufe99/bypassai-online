@@ -1,0 +1,9 @@
+name = "bypass-ai"
+pages_build_output_dir = "site"
+compatibility_date = "2026-07-19"
+
+# Existing KV (also used by the legacy bypass-ai-api worker for subscriptions).
+# Polish free-quota counters live under polish:YYYY-MM:<ip-hash> keys.
+[[kv_namespaces]]
+binding = "SUBSCRIPTIONS"
+id = "22bdc1f52b8c4870b08bfd8541f3d3e8"
