@@ -1,0 +1,76 @@
+const API="https://bypass-ai-api.yufe99.workers.dev";
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+// session from OAuth redirect
+(()=>{const q=new URLSearchParams(location.search);const s=q.get("session");if(s){localStorage.setItem("dl_session",s);history.replaceState({},"",location.pathname);}})();
+async function authUI(){const el=$("#auth");if(!el)return;const s=localStorage.getItem("dl_session");
+ if(!s){el.innerHTML=`<a class="btn ghost" href="${API}/auth/google/login">Sign in</a>`;return;}
+ try{const r=await fetch(`${API}/auth/me?session=${encodeURIComponent(s)}`);const d=await r.json();
+  if(d.authenticated){const u=d.user;const usage=JSON.parse(localStorage.getItem("dl_usage")||"{}");
+   el.innerHTML=`<button class="avatar" id="avatarBtn" title="Account">${(u.name||u.email||"?")[0].toUpperCase()}</button>
+   <div class="panel" id="acctPanel" hidden><strong>${u.name||""}</strong><span>${u.email||""}</span>
+   <span>Plan: Free</span><span>Checks this month: ${usage.check||0} / 5</span><span>Polishes this month: ${usage.polish||0} / 5</span>
+   <a href="/pricing/">Upgrade to Pro</a><button id="logout">Sign out</button></div>`;
+   $("#avatarBtn").onclick=()=>{const p=$("#acctPanel");p.hidden=!p.hidden;};
+   $("#logout").onclick=()=>{localStorage.removeItem("dl_session");location.reload();};return;}
+ }catch(e){}
+ el.innerHTML=`<a class="btn ghost" href="${API}/auth/google/login">Sign in</a>`;}
+// monthly free counters
+function usage(kind,limit){const now=new Date(),key=now.getFullYear()+"-"+now.getMonth();
+ let u=JSON.parse(localStorage.getItem("dl_usage")||"{}");if(u.month!==key)u={month:key,check:0,polish:0};
+ if(u[kind]>=limit)return{ok:false,u};u[kind]++;localStorage.setItem("dl_usage",JSON.stringify(u));return{ok:true,u};}
+// ---- heuristic pre-check: signals, not a verdict ----
+const CLICHE=["delve","furthermore","moreover","additionally","in conclusion","it is important to note","plays a crucial role","rapidly evolving","cutting-edge","landscape","testament","comprehensive","intricate","showcases","multifaceted","leverage","utilize","in today's","when it comes to","a wide range of","not only","but also","overall,","ultimately,","significantly","various","numerous","essential","vital","foster","enhance","robust","seamless","pivotal","realm","tapestry","underscore","highlight the importance"];
+function sentences(t){return (t.match(/[^.!?]+[.!?]+["')\]]*|\S[^.!?]*$/g)||[]).map(s=>s.trim()).filter(s=>s.split(/\s+/).length>=3);}
+function scoreSentence(s,avgLen){const low=s.toLowerCase(),words=s.split(/\s+/);let pts=0;const notes=[];
+ const hits=CLICHE.filter(c=>low.includes(c));if(hits.length){pts+=Math.min(45,hits.length*18);notes.push("Stock phrasing: "+hits.slice(0,3).join(", "));}
+ if(Math.abs(words.length-avgLen)<=3&&words.length>=14){pts+=15;notes.push("Sentence length close to the draft average");}
+ if(!/\d/.test(s)&&!/\b[A-Z][a-z]{2,}\b/.test(s.slice(1))){pts+=15;notes.push("No specific names, numbers, or examples");}
+ if(words.length>32){pts+=12;notes.push("Long, evenly-paced sentence");}
+ if(/^(the|this|these|it|in|by|with)\b/i.test(s))pts+=6;
+ if(/\b(i|we|my|our)\b/i.test(s)){pts-=12;notes.push("First-person voice present");}
+ if(/\d/.test(s)){pts-=10;notes.push("Concrete detail present");}
+ return{score:Math.max(0,Math.min(100,pts+18)),notes};}
+function band(v){return v<35?["Low","Few machine-like signals. The voice reads specific and varied."]:v<62?["Mixed","Some stock phrasing and even pacing. A light edit usually helps."]:["High","Many stock phrases and uniform pacing. Consider revising the flagged sentences in your own words."];}
+function analyze(text){const ss=sentences(text);const avg=ss.reduce((a,s)=>a+s.split(/\s+/).length,0)/Math.max(1,ss.length);
+ const rows=ss.map(s=>({s,...scoreSentence(s,avg)}));
+ const overall=Math.round(rows.reduce((a,r)=>a+r.score,0)/Math.max(1,rows.length));return{rows,overall};}
+function esc(t){return t.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+let lastCheck=null;
+function renderCheck(text,target){const{rows,overall}=analyze(text);lastCheck={text,overall,rows};const[b,desc]=band(overall);
+ const lo=Math.max(0,overall-12),hi=Math.min(100,overall+12);
+ target.innerHTML=`<div class="result-head"><div><span class="band band-${b.toLowerCase()}">${b} machine-like signals</span>
+ <p>${desc}</p><p class="muted">Estimated range ${lo}–${hi} on our own signal scale. This is an editing estimate, not a verdict and not any institution's score.</p></div></div>
+ <div class="annotated">${rows.map((r,i)=>`<span class="sent s${r.score<35?0:r.score<62?1:2}" data-i="${i}" title="${esc(r.notes.join("; ")||"No strong signals")}">${esc(r.s)}</span>`).join(" ")}</div>
+ <ol class="notes">${rows.map((r,i)=>r.notes.length?`<li><button class="loc" data-i="${i}">Sentence ${i+1}</button> ${esc(r.notes.join("; "))}</li>`:"").join("")}</ol>
+ <p class="muted">Next step: polish the flagged sentences, then check again to compare. <a href="/ai-score-meaning/">What scores mean</a> · <a href="/ai-detection-false-positive/">Why good writing gets flagged</a></p>`;
+ target.querySelectorAll(".loc").forEach(btn=>btn.onclick=()=>{const el=target.querySelector(`.sent[data-i="${btn.dataset.i}"]`);el.scrollIntoView({behavior:"smooth",block:"center"});el.classList.add("flash");setTimeout(()=>el.classList.remove("flash"),1600);});
+ return overall;}
+function words(t){return t.trim()?t.trim().split(/\s+/).length:0;}
+function wireTool(){const checkBtn=$("#checkBtn"),polishBtn=$("#polishBtn");if(!checkBtn)return;
+ const input=$("#draft"),out=$("#output"),status=$("#status");
+ const count=()=>{$("#wc").textContent=words(input.value)+" words";};input.addEventListener("input",count);count();
+ $$(".tab").forEach(t=>t.onclick=()=>{$$(".tab").forEach(x=>x.classList.toggle("on",x===t));
+  $("#toneRow").hidden=t.dataset.tab!=="polish";checkBtn.hidden=t.dataset.tab!=="check";polishBtn.hidden=t.dataset.tab!=="polish";});
+ checkBtn.onclick=()=>{const t=input.value.trim();if(words(t)<25){status.textContent="Paste at least 25 words for a useful read.";return;}
+  if(words(t)>500){status.textContent="Free checks cover up to 500 words. Pro raises the limit.";return;}
+  const u=usage("check",5);if(!u.ok){status.innerHTML='Free monthly checks used up. <a href="/pricing/">See Pro</a>';return;}
+  status.textContent="Reading your draft…";renderCheck(t,out);status.textContent=`Done. ${5-u.u.check} free checks left this month.`;out.scrollIntoView({behavior:"smooth"});};
+ polishBtn.onclick=async()=>{const t=input.value.trim();if(words(t)<10){status.textContent="Paste a paragraph to polish.";return;}
+  if(words(t)>300){status.textContent="Free polish covers up to 300 words. Pro raises the limit.";return;}
+  const u=usage("polish",5);if(!u.ok){status.innerHTML='Free monthly polishes used up. <a href="/pricing/">See Pro</a>';return;}
+  const before=analyze(t).overall;status.textContent="Polishing for clarity and voice…";polishBtn.disabled=true;
+  try{const r=await fetch(API+"/humanize",{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({text:t,mode:$("#tone").value})});const d=await r.json();
+   if(!r.ok)throw new Error(d.error||"Polish service unavailable");
+   const after=analyze(d.result).overall;const[bb]=band(before),[ab]=band(after);
+   out.innerHTML=`<h3>Polished draft</h3><div class="polished">${esc(d.result).replace(/\n+/g,"</p><p>")}</div>
+   <div class="compare"><div><span>Before</span><strong>${bb}</strong><small>signal band</small></div><div class="arrow">→</div>
+   <div><span>After</span><strong>${ab}</strong><small>signal band</small></div></div>
+   <p class="muted">Band change is our editing estimate only. Read it aloud and make it yours before submitting — your own examples and phrasing matter more than any score.</p>
+   <button class="btn" id="usePolished">Use polished text &amp; re-check</button> <button class="btn ghost" id="copyPolished">Copy</button>`;
+   $("#usePolished").onclick=()=>{input.value=d.result;count();renderCheck(d.result,out);};
+   $("#copyPolished").onclick=()=>navigator.clipboard.writeText(d.result);
+   status.textContent=`Done. ${5-u.u.polish} free polishes left this month.`;
+  }catch(e){status.textContent=e.message+" Please try again shortly.";}
+  polishBtn.disabled=false;out.scrollIntoView({behavior:"smooth"});};}
+document.addEventListener("DOMContentLoaded",()=>{authUI();wireTool();});
