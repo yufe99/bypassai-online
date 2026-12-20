@@ -1,0 +1,142 @@
+// DraftLens polish API — SenseNova (日日新), OpenAI-compatible.
+// Secret: SENSENOVA_API_KEY (Cloudflare Pages secret, set per-variable only).
+// Free limit aligned with pricing page: 5 polishes / month, up to 300 words.
+// Quota is counted only after a successful polish; failures never deduct.
+const FREE_LIMIT = 5;
+const MAX_WORDS = 300;
+const TONES = {
+  standard: "Natural: plain, clear, conversational academic English. Keep the author's voice.",
+  natural: "Natural: plain, clear, conversational academic English. Keep the author's voice.",
+  academic: "Formal: precise, measured, formal academic register. No contractions.",
+  formal: "Formal: precise, measured, formal academic register. No contractions.",
+  creative: "Expressive: vivid and varied sentence rhythm, concrete verbs, still clear and honest.",
+  expressive: "Expressive: vivid and varied sentence rhythm, concrete verbs, still clear and honest.",
+};
+
+function json(body, status = 200, extraHeaders = {}) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...extraHeaders },
+  });
+}
+function monthKey() {
+  const d = new Date();
+  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
+}
+async function sha256Hex(s) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+function cookieCount(request) {
+  const m = (request.headers.get("Cookie") || "").match(new RegExp(`dl_polish_${monthKey().replace("-", "")}=(\\d+)`));
+  return m ? parseInt(m[1], 10) : 0;
+}
+async function readCount(env, request, kvKey) {
+  if (env.SUBSCRIPTIONS) {
+    const v = await env.SUBSCRIPTIONS.get(kvKey);
+    return v ? parseInt(v, 10) || 0 : 0;
+  }
+  return cookieCount(request);
+}
+async function writeCount(env, kvKey, count) {
+  const headers = {};
+  if (env.SUBSCRIPTIONS) {
+    await env.SUBSCRIPTIONS.put(kvKey, String(count), { expirationTtl: 60 * 60 * 24 * 40 });
+  } else {
+    headers["Set-Cookie"] =
+      `dl_polish_${monthKey().replace("-", "")}=${count}; Path=/; Max-Age=${60 * 60 * 24 * 40}; SameSite=Lax; Secure`;
+  }
+  return headers;
+}
+// Citations / numbers that must survive revision verbatim.
+function protectedTokens(text) {
+  const toks = new Set();
+  for (const m of text.matchAll(/\[[^\]]{1,80}\]|\([^)]*\d{4}[^)]*\)/g)) toks.add(m[0]);
+  for (const m of text.matchAll(/\b\d+(?:[.,]\d+)?%?\b/g)) toks.add(m[0]);
+  return [...toks];
+}
+
+export async function onRequestGet({ env }) {
+  return json({
+    service: "draftlens-polish",
+    configured: Boolean(env.SENSENOVA_API_KEY),
+    model: env.SENSENOVA_MODEL || "sensenova-6.8-flash-lite",
+    freeLimitPerMonth: FREE_LIMIT,
+    maxWords: MAX_WORDS,
+  });
+}
+
+export async function onRequestPost({ request, env }) {
+  if (!env.SENSENOVA_API_KEY) {
+    return json({ error: "Polish service is being finalised. Please try again shortly.", code: "not_configured" }, 503);
+  }
+  let body;
+  try { body = await request.json(); } catch { return json({ error: "Invalid request." }, 400); }
+  const text = String(body.text || "").trim();
+  const mode = String(body.mode || "standard").toLowerCase();
+  const tone = TONES[mode] || TONES.standard;
+  const words = text ? text.split(/\s+/).length : 0;
+  if (words < 10) return json({ error: "Paste a paragraph to polish." }, 400);
+  if (words > MAX_WORDS) return json({ error: `Free polish covers up to ${MAX_WORDS} words. Pro raises the limit.` }, 413);
+
+  const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+  const kvKey = `polish:${monthKey()}:${await sha256Hex(ip)}`;
+  const used = await readCount(env, request, kvKey);
+  if (used >= FREE_LIMIT) {
+    return json({ error: "Free monthly polishes used up. See Pro for a larger allowance.", code: "limit", remaining: 0 }, 429);
+  }
+
+  const base = (env.SENSENOVA_BASE_URL || "https://token.sensenova.cn/v1").replace(/\/$/, "");
+  const model = env.SENSENOVA_MODEL || "sensenova-6.8-flash-lite";
+  const protect = protectedTokens(text);
+  const system =
+    "You are a careful writing editor. Revise the user's draft for clarity and voice only. " +
+    "Preserve the meaning, every citation, number, date, proper name, and technical term exactly as written. " +
+    "Do not add new claims, examples, or sources. Do not remove citations. " +
+    `Tone — ${tone} ` +
+    "Return only the revised text, with the same paragraph breaks. No preamble, no explanation, no quotation marks around the result.";
+  const user = protect.length
+    ? `Keep these exactly as written: ${protect.join(" | ")}\n\nDraft:\n${text}`
+    : `Draft:\n${text}`;
+
+  let upstream, data;
+  try {
+    upstream = await fetch(`${base}/chat/completions`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${env.SENSENOVA_API_KEY}` },
+      body: JSON.stringify({
+        model,
+        messages: [{ role: "system", content: system }, { role: "user", content: user }],
+        temperature: 0.6,
+        max_tokens: 1200,
+      }),
+    });
+    data = await upstream.json().catch(() => null);
+  } catch {
+    return json({ error: "Polish service unavailable. Please try again shortly." }, 502);
+  }
+  const result = data?.choices?.[0]?.message?.content?.trim();
+  if (!upstream.ok || !result) {
+    return json({ error: "Polish service unavailable. Please try again shortly.", code: "upstream" }, 502);
+  }
+  // Citation/number protection check: if anything protected vanished, fail
+  // without deducting quota rather than hand back a corrupted revision.
+  const missing = protect.filter((t) => !result.includes(t));
+  if (missing.length) {
+    return json({ error: "The revision dropped a citation or number, so we discarded it. Please try again.", code: "protection" }, 502);
+  }
+
+  const headers = await writeCount(env, kvKey, used + 1);
+  const u = data.usage || {};
+  return json({
+    result,
+    tone: mode,
+    model,
+    usage: {
+      prompt_tokens: u.prompt_tokens ?? null,
+      completion_tokens: u.completion_tokens ?? null,
+      total_tokens: u.total_tokens ?? null,
+    },
+    remaining: Math.max(0, FREE_LIMIT - used - 1),
+  }, 200, headers);
+}
