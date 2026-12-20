@@ -14,10 +14,14 @@ async function authUI(){const el=$("#auth");if(!el)return;const s=localStorage.g
    $("#logout").onclick=()=>{localStorage.removeItem("dl_session");location.reload();};return;}
  }catch(e){}
  el.innerHTML=`<a class="btn ghost" href="${API}/auth/google/login">Sign in</a>`;}
-// monthly free counters
-function usage(kind,limit){const now=new Date(),key=now.getFullYear()+"-"+now.getMonth();
- let u=JSON.parse(localStorage.getItem("dl_usage")||"{}");if(u.month!==key)u={month:key,check:0,polish:0};
+// monthly free counters (5/month, aligned with pricing page)
+function usageState(){const now=new Date(),key=now.getFullYear()+"-"+now.getMonth();
+ let u=JSON.parse(localStorage.getItem("dl_usage")||"{}");if(u.month!==key)u={month:key,check:0,polish:0};return u;}
+function usage(kind,limit){const u=usageState();
  if(u[kind]>=limit)return{ok:false,u};u[kind]++;localStorage.setItem("dl_usage",JSON.stringify(u));return{ok:true,u};}
+// peek without deducting; commit only after a successful polish
+function usagePeek(kind,limit){const u=usageState();return{ok:u[kind]<limit,u};}
+function usageCommit(kind){const u=usageState();u[kind]++;localStorage.setItem("dl_usage",JSON.stringify(u));return u;}
 // ---- heuristic pre-check: signals, not a verdict ----
 const CLICHE=["delve","furthermore","moreover","additionally","in conclusion","it is important to note","plays a crucial role","rapidly evolving","cutting-edge","landscape","testament","comprehensive","intricate","showcases","multifaceted","leverage","utilize","in today's","when it comes to","a wide range of","not only","but also","overall,","ultimately,","significantly","various","numerous","essential","vital","foster","enhance","robust","seamless","pivotal","realm","tapestry","underscore","highlight the importance"];
 function sentences(t){return (t.match(/[^.!?]+[.!?]+["')\]]*|\S[^.!?]*$/g)||[]).map(s=>s.trim()).filter(s=>s.split(/\s+/).length>=3);}
@@ -57,11 +61,12 @@ function wireTool(){const checkBtn=$("#checkBtn"),polishBtn=$("#polishBtn");if(!
   status.textContent="Reading your draft…";renderCheck(t,out);status.textContent=`Done. ${5-u.u.check} free checks left this month.`;out.scrollIntoView({behavior:"smooth"});};
  polishBtn.onclick=async()=>{const t=input.value.trim();if(words(t)<10){status.textContent="Paste a paragraph to polish.";return;}
   if(words(t)>300){status.textContent="Free polish covers up to 300 words. Pro raises the limit.";return;}
-  const u=usage("polish",5);if(!u.ok){status.innerHTML='Free monthly polishes used up. <a href="/pricing/">See Pro</a>';return;}
+  const u=usagePeek("polish",5);if(!u.ok){status.innerHTML='Free monthly polishes used up. <a href="/pricing/">See Pro</a>';return;}
   const before=analyze(t).overall;status.textContent="Polishing for clarity and voice…";polishBtn.disabled=true;
-  try{const r=await fetch(API+"/humanize",{method:"POST",headers:{"Content-Type":"application/json"},
+  try{const r=await fetch("/api/polish",{method:"POST",headers:{"Content-Type":"application/json"},
     body:JSON.stringify({text:t,mode:$("#tone").value})});const d=await r.json();
    if(!r.ok)throw new Error(d.error||"Polish service unavailable");
+   const committed=usageCommit("polish");
    const after=analyze(d.result).overall;const[bb]=band(before),[ab]=band(after);
    out.innerHTML=`<h3>Polished draft</h3><div class="polished">${esc(d.result).replace(/\n+/g,"</p><p>")}</div>
    <div class="compare"><div><span>Before</span><strong>${bb}</strong><small>signal band</small></div><div class="arrow">→</div>
@@ -70,7 +75,7 @@ function wireTool(){const checkBtn=$("#checkBtn"),polishBtn=$("#polishBtn");if(!
    <button class="btn" id="usePolished">Use polished text &amp; re-check</button> <button class="btn ghost" id="copyPolished">Copy</button>`;
    $("#usePolished").onclick=()=>{input.value=d.result;count();renderCheck(d.result,out);};
    $("#copyPolished").onclick=()=>navigator.clipboard.writeText(d.result);
-   status.textContent=`Done. ${5-u.u.polish} free polishes left this month.`;
+   status.textContent=`Done. ${typeof d.remaining==="number"?d.remaining:5-committed.polish} free polishes left this month.`;
   }catch(e){status.textContent=e.message+" Please try again shortly.";}
   polishBtn.disabled=false;out.scrollIntoView({behavior:"smooth"});};}
 document.addEventListener("DOMContentLoaded",()=>{authUI();wireTool();});
