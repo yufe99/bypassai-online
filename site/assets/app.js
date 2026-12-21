@@ -4,7 +4,7 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 (()=>{const q=new URLSearchParams(location.search);const s=q.get("session");if(s){localStorage.setItem("dl_session",s);history.replaceState({},"",location.pathname);}})();
 async function authUI(){const el=$("#auth");if(!el)return;const s=localStorage.getItem("dl_session");
  if(!s){el.innerHTML=`<a class="btn ghost" href="${API}/auth/google/login">Sign in</a>`;return;}
- try{const r=await fetch(`${API}/auth/me?session=${encodeURIComponent(s)}`);const d=await r.json();
+ try{const r=await fetch(`${API}/auth/me?token=${encodeURIComponent(s)}`);const d=await r.json();
   if(d.authenticated){const u=d.user||{};const usage=usageState();
    // Real plan from the auth backend when present; Free is the only live plan
    // until paid checkout opens, so it is also the honest default.
