@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
-import os, json
+import os, json, hashlib
 ROOT=os.path.join(os.path.dirname(__file__),"site")
+def _ver(name):
+    p=os.path.join(ROOT,"assets",name)
+    return hashlib.md5(open(p,"rb").read()).hexdigest()[:8] if os.path.exists(p) else "1"
+APP_V=_ver("app.js"); CSS_V=_ver("style.css")
 BASE="https://bypassai.online"
 ANALYTICS='''<script async src="https://www.googletagmanager.com/gtag/js?id=G-DQHF0G8E44"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-DQHF0G8E44');</script>
 <script type="text/javascript">(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","zk6p932p09");</script>'''
@@ -28,7 +32,7 @@ def page(path,title,desc,body,schema=None):
 <meta name="twitter:card" content="summary">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/style.css">{sch}{ANALYTICS}</head><body>
+<link rel="stylesheet" href="/assets/style.css?v={CSS_V}">{sch}{ANALYTICS}</head><body>
 <header><div class="wrap"><a class="logo" href="/">Draft<b>Lens</b></a>
 <nav><a class="hide" href="/how-it-works/">How it works</a><a class="hide" href="/turnitin-ai-detector/">Score guide</a>
 <a href="/pricing/">Pricing</a><span id="auth"></span></nav></div></header>
@@ -39,7 +43,7 @@ def page(path,title,desc,body,schema=None):
 <div><h4>Company</h4><ul><li><a href="/pricing/">Pricing</a></li><li><a href="/terms/">Terms</a></li><li><a href="/privacy/">Privacy</a></li><li><a href="/refund-policy/">Refund policy</a></li></ul></div>
 <div><h4>Contact</h4><ul><li><!--email_off--><a href="mailto:hello@bypassai.online">hello@bypassai.online</a><!--/email_off--></li></ul></div>
 </div><p class="muted" style="color:#b9b29c">DraftLens is an independent editing tool. Not affiliated with Turnitin or any institution. Scores here are editing estimates and cannot prove or disprove authorship.</p>
-</div></footer><script src="/assets/app.js" defer></script></body></html>'''
+</div></footer><script src="/assets/app.js?v={APP_V}" defer></script></body></html>'''
     d=os.path.join(ROOT,path.strip("/")) if path!="/" else ROOT
     os.makedirs(d,exist_ok=True)
     open(os.path.join(d,"index.html"),"w").write(html)
@@ -139,7 +143,7 @@ page("/refund-policy/","Refund policy — DraftLens","14-day refunds on unused P
 <p>Pro Monthly ($12.99/month) and Pro Yearly ($99/year) may be refunded in full within 14 days of purchase if the plan's word allowance is unused. After use, or after 14 days, subscriptions run to the end of the paid period when cancelled.</p>
 <p>Request a refund by emailing <!--email_off--><a href="mailto:hello@bypassai.online">hello@bypassai.online</a><!--/email_off--> from your account email with subject “Refund”. Approved refunds return to the original payment method.</p></article>''')
 # 404, sitemap, robots, llms, redirects, manifest
-open(os.path.join(ROOT,"404.html"),"w").write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>Not found — DraftLens</title><link rel="stylesheet" href="/assets/style.css">'+ANALYTICS+'</head><body><main class="wrap"><article><h1>Page not found</h1><p><a href="/">Back to the pre-check</a></p></article></main></body></html>')
+open(os.path.join(ROOT,"404.html"),"w").write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>Not found — DraftLens</title><link rel="stylesheet" href="/assets/style.css?v='+CSS_V+'">'+ANALYTICS+'</head><body><main class="wrap"><article><h1>Page not found</h1><p><a href="/">Back to the pre-check</a></p></article></main></body></html>')
 paths=["/","/pricing/","/how-it-works/","/turnitin-ai-detector/","/ai-detector/","/ai-checker/","/ai-score-meaning/","/ai-detection-false-positive/","/polish/","/terms/","/privacy/","/refund-policy/"]
 open(os.path.join(ROOT,"sitemap.xml"),"w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+
  "".join(f"<url><loc>{BASE}{p}</loc></url>\n" for p in paths)+"</urlset>\n")
