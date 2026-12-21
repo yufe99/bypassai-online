@@ -1,7 +1,11 @@
 // DraftLens polish API — SenseNova (日日新), OpenAI-compatible.
 // Secret: SENSENOVA_API_KEY (Cloudflare Pages secret, set per-variable only).
 // Free limit aligned with pricing page: 5 polishes / month, up to 300 words.
-// Quota is counted only after a successful polish; failures never deduct.
+// Pro (token in body/Authorization, entitlement in _lib/pay.js):
+// up to 2,000 words per polish, counted against the 30k/60k monthly
+// word allowance. Quota is counted only after a successful polish;
+// failures never deduct.
+import { identity, entitlement, consumeWords, PLANS } from "../_lib/pay.js";
 const FREE_LIMIT = 5;
 const MAX_WORDS = 300;
 const TONES = {
@@ -63,6 +67,8 @@ export async function onRequestGet({ env }) {
     model: env.SENSENOVA_MODEL || "sensenova-6.8-flash-lite",
     freeLimitPerMonth: FREE_LIMIT,
     maxWords: MAX_WORDS,
+    proMaxWords: PLANS.monthly.maxPolishWords,
+    proWordsPerMonth: { monthly: PLANS.monthly.wordsPerMonth, yearly: PLANS.yearly.wordsPerMonth },
   });
 }
 
@@ -77,12 +83,27 @@ export async function onRequestPost({ request, env }) {
   const tone = TONES[mode] || TONES.standard;
   const words = text ? text.split(/\s+/).length : 0;
   if (words < 10) return json({ error: "Paste a paragraph to polish." }, 400);
-  if (words > MAX_WORDS) return json({ error: `Free polish covers up to ${MAX_WORDS} words. Pro raises the limit.` }, 413);
+
+  // Pro entitlement (signed-in token) raises per-document limit and
+  // counts words against the monthly allowance instead of the free cap.
+  const id = await identity(request, body);
+  const ent = id ? await entitlement(env, id.email) : null;
+  const isPro = ent?.plan === "pro";
+  const maxWords = isPro ? PLANS[ent.tier].maxPolishWords : MAX_WORDS;
+  if (words > maxWords) {
+    return json({ error: isPro
+      ? `Polish covers up to ${maxWords} words per document on your plan. Split longer drafts.`
+      : `Free polish covers up to ${MAX_WORDS} words. Pro raises the limit.`, code: "too_long" }, 413);
+  }
+  if (isPro && ent.wordsUsed + words > ent.wordsAllowance) {
+    return json({ error: "Monthly word allowance reached. It resets next month; Pro Yearly doubles it.",
+      code: "word_allowance_reached", words_used: ent.wordsUsed, words_allowance: ent.wordsAllowance }, 402);
+  }
 
   const ip = request.headers.get("CF-Connecting-IP") || "unknown";
   const kvKey = `polish:${monthKey()}:${await sha256Hex(ip)}`;
-  const used = await readCount(env, request, kvKey);
-  if (used >= FREE_LIMIT) {
+  const used = isPro ? 0 : await readCount(env, request, kvKey);
+  if (!isPro && used >= FREE_LIMIT) {
     return json({ error: "Free monthly polishes used up. See Pro for a larger allowance.", code: "limit", remaining: 0 }, 429);
   }
 
@@ -108,7 +129,7 @@ export async function onRequestPost({ request, env }) {
         model,
         messages: [{ role: "system", content: system }, { role: "user", content: user }],
         temperature: 0.6,
-        max_tokens: 1200,
+        max_tokens: Math.min(4000, Math.max(1200, words * 2)),
       }),
     });
     data = await upstream.json().catch(() => null);
@@ -126,17 +147,25 @@ export async function onRequestPost({ request, env }) {
     return json({ error: "The revision dropped a citation or number, so we discarded it. Please try again.", code: "protection" }, 502);
   }
 
-  const headers = await writeCount(env, kvKey, used + 1);
+  let headers = {}, proUsage = null;
+  if (isPro) {
+    const r = await consumeWords(env, id.email, words);
+    proUsage = { words_used: r.wordsUsed, words_allowance: r.wordsAllowance };
+  } else {
+    headers = await writeCount(env, kvKey, used + 1);
+  }
   const u = data.usage || {};
   return json({
     result,
     tone: mode,
     model,
+    plan: isPro ? "pro" : "free",
+    ...(proUsage || {}),
     usage: {
       prompt_tokens: u.prompt_tokens ?? null,
       completion_tokens: u.completion_tokens ?? null,
       total_tokens: u.total_tokens ?? null,
     },
-    remaining: Math.max(0, FREE_LIMIT - used - 1),
+    remaining: isPro ? null : Math.max(0, FREE_LIMIT - used - 1),
   }, 200, headers);
 }
