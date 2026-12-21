@@ -1,7 +1,7 @@
 const API="https://bypass-ai-api.yufe99.workers.dev";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 // session from OAuth redirect
-(()=>{const q=new URLSearchParams(location.search);const s=q.get("session");if(s){localStorage.setItem("dl_session",s);history.replaceState({},"",location.pathname);}})();
+(()=>{const q=new URLSearchParams(location.search);const s=q.get("session")||q.get("token");if(s){localStorage.setItem("dl_session",s);history.replaceState({},"",location.pathname);}})();
 async function authUI(){const el=$("#auth");if(!el)return;const s=localStorage.getItem("dl_session");
  if(!s){el.innerHTML=`<a class="btn ghost" href="${API}/auth/google/login">Sign in</a>`;return;}
  try{const r=await fetch(`${API}/auth/me?token=${encodeURIComponent(s)}`);const d=await r.json();
