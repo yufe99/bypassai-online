@@ -2,8 +2,26 @@ name = "bypass-ai"
 pages_build_output_dir = "site"
 compatibility_date = "2026-07-19"
 
-# Existing KV (also used by the legacy bypass-ai-api worker for subscriptions).
-# Polish free-quota counters live under polish:YYYY-MM:<ip-hash> keys.
+[vars]
+# Waffo dual mode: "test" until test checkout passes + audit approval,
+# then "prod". test needs WAFFO_TEST_PRIVATE_KEY (secret) +
+# WAFFO_TEST_STORE_ID (var, set once the DraftLens store exists);
+# prod needs WAFFO_PRIVATE_KEY (secret) + WAFFO_STORE_ID (var).
+# Store ID may also be passed once as
+# /pricing/?admin_setup=1&storeId=STO_xxx by the signed-in owner.
+# Plans: Pro Monthly $12.99/mo 30,000 words/mo; Pro Yearly $99/yr
+# 60,000 words/mo. Prices canonical in functions/_lib/pay.js + site copy.
+WAFFO_ENVIRONMENT = "test"
+WAFFO_MERCHANT_ID = "MER_1FmIzFuGH5GGo16tUZn9sS"
+
+# Secrets (Pages project, never in this file, set one at a time only):
+#   SENSENOVA_API_KEY (set 2026-12-21)
+#   WAFFO_TEST_PRIVATE_KEY (test) / WAFFO_PRIVATE_KEY (prod)
+#   wrangler pages secret put <NAME> --project-name bypass-ai
+
+# Existing KV (also used by the legacy bypass-ai-api worker).
+# Polish free counters: polish:YYYY-MM:<ip-hash>; entitlement
+# user:<email>, word usage words:<email>:YYYY-MM, waffo:* records.
 [[kv_namespaces]]
 binding = "SUBSCRIPTIONS"
 id = "22bdc1f52b8c4870b08bfd8541f3d3e8"
