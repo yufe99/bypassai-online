@@ -2,27 +2,52 @@ const API="https://bypass-ai-api.yufe99.workers.dev";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 // session from OAuth redirect
 (()=>{const q=new URLSearchParams(location.search);const s=q.get("session")||q.get("token");if(s){localStorage.setItem("dl_session",s);history.replaceState({},"",location.pathname);}})();
+let acct=null; // entitlement from /api/pay/account (plan/tier/words)
+async function loadAccount(){const s=localStorage.getItem("dl_session");if(!s)return null;
+ try{const r=await fetch(`/api/pay/account?token=${encodeURIComponent(s)}`);if(r.ok)acct=await r.json();}catch(e){}
+ return acct;}
+const isPro=()=>acct&&acct.plan==="pro";
 async function authUI(){const el=$("#auth");if(!el)return;const s=localStorage.getItem("dl_session");
  if(!s){el.innerHTML=`<a class="btn ghost" href="${API}/auth/google/login">Sign in</a>`;return;}
  try{const r=await fetch(`${API}/auth/me?token=${encodeURIComponent(s)}`);const d=await r.json();
-  if(d.authenticated){const u=d.user||{};const usage=usageState();
-   // Real plan from the auth backend when present; Free is the only live plan
-   // until paid checkout opens, so it is also the honest default.
-   const sub=u.subscription||d.subscription||{};
-   const planRaw=u.plan||d.plan||sub.plan||sub.name||"";
-   const planName=planRaw?String(planRaw).replace(/[_-]+/g," ").replace(/\b\w/g,c=>c.toUpperCase()):"Free";
-   const expiryRaw=u.plan_expires_at||u.expires_at||sub.expires_at||sub.current_period_end||d.expires_at||"";
-   const expiry=expiryRaw?new Date(expiryRaw):null;
-   const expiryTxt=expiry&&!isNaN(expiry)?` (until ${expiry.toISOString().slice(0,10)})`:"";
-   const isFree=/^free$/i.test(planName);
+  if(d.authenticated){const u=d.user||{};const usage=usageState();await loadAccount();
+   const planName=acct?acct.plan_name:"Free";
+   const expiryTxt=acct&&acct.pro_until_iso?` (until ${acct.pro_until_iso.slice(0,10)})`:"";
+   const usageTxt=isPro()
+     ?`<span>Words this month: ${(acct.words_used||0).toLocaleString()} / ${(acct.words_allowance||0).toLocaleString()}</span>`
+     :`<span>Checks this month: ${usage.check||0} / 5</span><span>Polishes this month: ${usage.polish||0} / 5</span>`;
    el.innerHTML=`<button class="avatar" id="avatarBtn" title="Account">${esc((u.name||u.email||"?")[0].toUpperCase())}</button>
    <div class="panel" id="acctPanel" hidden><strong>${esc(u.name||"")}</strong><span>${esc(u.email||"")}</span>
-   <span>Plan: ${esc(planName)}${expiryTxt}</span><span>Checks this month: ${usage.check||0} / 5</span><span>Polishes this month: ${usage.polish||0} / 5</span>
-   ${isFree?'<a href="/pricing/">Upgrade to Pro</a>':''}<button id="logout">Sign out</button></div>`;
+   <span>Plan: ${esc(planName)}${expiryTxt}</span>${usageTxt}
+   ${isPro()?'':'<a href="/pricing/">Upgrade to Pro</a>'}<button id="logout">Sign out</button></div>`;
    $("#avatarBtn").onclick=()=>{const p=$("#acctPanel");p.hidden=!p.hidden;};
    $("#logout").onclick=()=>{localStorage.removeItem("dl_session");location.reload();};return;}
  }catch(e){}
  el.innerHTML=`<a class="btn ghost" href="${API}/auth/google/login">Sign in</a>`;}
+// ---- checkout / owner setup / return reconcile ----
+function wireCheckout(){const q=new URLSearchParams(location.search);const s=localStorage.getItem("dl_session");
+ const note=(msg)=>{let n=$("#payNote");if(!n){n=document.createElement("p");n.id="payNote";n.className="notice";const m=document.querySelector("main");if(m)m.prepend(n);}n.textContent=msg;};
+ if(q.get("admin_setup")==="1"&&s){note("Running owner store setup…");
+  fetch(`/api/waffo/admin-setup?token=${encodeURIComponent(s)}${q.get("storeId")?`&storeId=${encodeURIComponent(q.get("storeId"))}`:""}`)
+   .then(r=>r.json()).then(d=>note("Setup result: "+JSON.stringify(d).slice(0,600)))
+   .catch(e=>note("Setup failed: "+e.message));}
+ if(q.get("waffo_success")==="1"&&s){note("Thanks — confirming your plan…");
+  fetch("/api/pay/reconcile",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({token:s})})
+   .then(r=>r.json()).then(async d=>{await loadAccount();authUI();
+     note(isPro()?`Pro is active (${acct.plan_name}, until ${(acct.pro_until_iso||"").slice(0,10)}). Words this month: ${acct.words_used} / ${acct.words_allowance}.`
+       :"Payment received; your plan will appear here within a minute. Refresh if it does not.");})
+   .catch(()=>note("Payment received; refresh in a minute to see your plan."));}
+ $$(".checkout-btn").forEach(btn=>btn.onclick=async()=>{
+  if(!s){location.href=`${API}/auth/google/login`;return;}
+  btn.disabled=true;const old=btn.textContent;btn.textContent="Opening checkout…";
+  try{const r=await fetch("/api/waffo/checkout",{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({plan:btn.dataset.plan,token:s})});const d=await r.json();
+   if(r.ok&&d.checkout_url){location.href=d.checkout_url;return;}
+   note(d.error==="store_not_ready"?"Paid checkout is being finalised — please check back shortly."
+     :d.error==="test_mode_owner_only"?"Paid checkout is being finalised — please check back shortly."
+     :"Checkout could not start. Please try again shortly.");
+  }catch(e){note("Checkout could not start. Please try again shortly.");}
+  btn.disabled=false;btn.textContent=old;});}
 // monthly free counters (5/month, aligned with pricing page)
 function usageState(){const now=new Date(),key=now.getFullYear()+"-"+now.getMonth();
  let u=JSON.parse(localStorage.getItem("dl_usage")||"{}");if(u.month!==key)u={month:key,check:0,polish:0};return u;}
@@ -64,18 +89,31 @@ function wireTool(){const checkBtn=$("#checkBtn"),polishBtn=$("#polishBtn");if(!
  const count=()=>{$("#wc").textContent=words(input.value)+" words";};input.addEventListener("input",count);count();
  $$(".tab").forEach(t=>t.onclick=()=>{$$(".tab").forEach(x=>x.classList.toggle("on",x===t));
   $("#toneRow").hidden=t.dataset.tab!=="polish";checkBtn.hidden=t.dataset.tab!=="check";polishBtn.hidden=t.dataset.tab!=="polish";});
- checkBtn.onclick=()=>{const t=input.value.trim();if(words(t)<25){status.textContent="Paste at least 25 words for a useful read.";return;}
-  if(words(t)>500){status.textContent="Free checks cover up to 500 words. Pro raises the limit.";return;}
+ checkBtn.onclick=async()=>{const t=input.value.trim();const w=words(t);if(w<25){status.textContent="Paste at least 25 words for a useful read.";return;}
+  await loadAccount();
+  const maxCheck=isPro()?(acct.max_check_words||5000):500;
+  if(w>maxCheck){status.textContent=isPro()?`Checks cover up to ${maxCheck} words per document.`:"Free checks cover up to 500 words. Pro raises the limit.";return;}
+  if(isPro()){ // count words server-side against the monthly allowance
+   try{const r=await fetch("/api/words/consume",{method:"POST",headers:{"Content-Type":"application/json"},
+     body:JSON.stringify({words:w,kind:"check",token:localStorage.getItem("dl_session")})});const d=await r.json();
+    if(!r.ok){status.innerHTML=esc(d.hint||d.error||"Word allowance reached.")+' <a href="/pricing/">See plans</a>';return;}
+    acct.words_used=d.words_used;
+   }catch(e){/* allowance check unavailable; do not block the read */}
+   status.textContent="Reading your draft…";renderCheck(t,out);
+   status.textContent=`Done. Words this month: ${acct.words_used} / ${acct.words_allowance}.`;out.scrollIntoView({behavior:"smooth"});return;}
   const u=usage("check",5);if(!u.ok){status.innerHTML='Free monthly checks used up. <a href="/pricing/">See Pro</a>';return;}
   status.textContent="Reading your draft…";renderCheck(t,out);status.textContent=`Done. ${5-u.u.check} free checks left this month.`;out.scrollIntoView({behavior:"smooth"});};
  polishBtn.onclick=async()=>{const t=input.value.trim();if(words(t)<10){status.textContent="Paste a paragraph to polish.";return;}
-  if(words(t)>300){status.textContent="Free polish covers up to 300 words. Pro raises the limit.";return;}
-  const u=usagePeek("polish",5);if(!u.ok){status.innerHTML='Free monthly polishes used up. <a href="/pricing/">See Pro</a>';return;}
+  await loadAccount();
+  const maxPolish=isPro()?(acct.max_polish_words||2000):300;
+  if(words(t)>maxPolish){status.textContent=isPro()?`Polish covers up to ${maxPolish} words per document. Split longer drafts.`:"Free polish covers up to 300 words. Pro raises the limit.";return;}
+  const u=usagePeek("polish",5);if(!isPro()&&!u.ok){status.innerHTML='Free monthly polishes used up. <a href="/pricing/">See Pro</a>';return;}
   const before=analyze(t).overall;status.textContent="Polishing for clarity and voice…";polishBtn.disabled=true;
   try{const r=await fetch("/api/polish",{method:"POST",headers:{"Content-Type":"application/json"},
-    body:JSON.stringify({text:t,mode:$("#tone").value})});const d=await r.json();
+    body:JSON.stringify({text:t,mode:$("#tone").value,token:localStorage.getItem("dl_session")||undefined})});const d=await r.json();
    if(!r.ok)throw new Error(d.error||"Polish service unavailable");
-   const committed=usageCommit("polish");
+   const committed=isPro()?null:usageCommit("polish");
+   if(isPro()&&typeof d.words_used==="number")acct.words_used=d.words_used;
    const after=analyze(d.result).overall;const[bb]=band(before),[ab]=band(after);
    out.innerHTML=`<h3>Polished draft</h3><div class="polished">${esc(d.result).replace(/\n+/g,"</p><p>")}</div>
    <div class="compare"><div><span>Before</span><strong>${bb}</strong><small>signal band</small></div><div class="arrow">→</div>
@@ -84,7 +122,8 @@ function wireTool(){const checkBtn=$("#checkBtn"),polishBtn=$("#polishBtn");if(!
    <button class="btn" id="usePolished">Use polished text &amp; re-check</button> <button class="btn ghost" id="copyPolished">Copy</button>`;
    $("#usePolished").onclick=()=>{input.value=d.result;count();renderCheck(d.result,out);};
    $("#copyPolished").onclick=()=>navigator.clipboard.writeText(d.result);
-   status.textContent=`Done. ${typeof d.remaining==="number"?d.remaining:5-committed.polish} free polishes left this month.`;
+   status.textContent=isPro()?`Done. Words this month: ${acct.words_used} / ${acct.words_allowance}.`
+     :`Done. ${typeof d.remaining==="number"?d.remaining:5-committed.polish} free polishes left this month.`;
   }catch(e){status.textContent=e.message+" Please try again shortly.";}
   polishBtn.disabled=false;out.scrollIntoView({behavior:"smooth"});};}
-document.addEventListener("DOMContentLoaded",()=>{authUI();wireTool();});
+document.addEventListener("DOMContentLoaded",()=>{authUI();wireTool();wireCheckout();});
