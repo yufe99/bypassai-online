@@ -5,11 +5,20 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 async function authUI(){const el=$("#auth");if(!el)return;const s=localStorage.getItem("dl_session");
  if(!s){el.innerHTML=`<a class="btn ghost" href="${API}/auth/google/login">Sign in</a>`;return;}
  try{const r=await fetch(`${API}/auth/me?session=${encodeURIComponent(s)}`);const d=await r.json();
-  if(d.authenticated){const u=d.user;const usage=JSON.parse(localStorage.getItem("dl_usage")||"{}");
-   el.innerHTML=`<button class="avatar" id="avatarBtn" title="Account">${(u.name||u.email||"?")[0].toUpperCase()}</button>
-   <div class="panel" id="acctPanel" hidden><strong>${u.name||""}</strong><span>${u.email||""}</span>
-   <span>Plan: Free</span><span>Checks this month: ${usage.check||0} / 5</span><span>Polishes this month: ${usage.polish||0} / 5</span>
-   <a href="/pricing/">Upgrade to Pro</a><button id="logout">Sign out</button></div>`;
+  if(d.authenticated){const u=d.user||{};const usage=usageState();
+   // Real plan from the auth backend when present; Free is the only live plan
+   // until paid checkout opens, so it is also the honest default.
+   const sub=u.subscription||d.subscription||{};
+   const planRaw=u.plan||d.plan||sub.plan||sub.name||"";
+   const planName=planRaw?String(planRaw).replace(/[_-]+/g," ").replace(/\b\w/g,c=>c.toUpperCase()):"Free";
+   const expiryRaw=u.plan_expires_at||u.expires_at||sub.expires_at||sub.current_period_end||d.expires_at||"";
+   const expiry=expiryRaw?new Date(expiryRaw):null;
+   const expiryTxt=expiry&&!isNaN(expiry)?` (until ${expiry.toISOString().slice(0,10)})`:"";
+   const isFree=/^free$/i.test(planName);
+   el.innerHTML=`<button class="avatar" id="avatarBtn" title="Account">${esc((u.name||u.email||"?")[0].toUpperCase())}</button>
+   <div class="panel" id="acctPanel" hidden><strong>${esc(u.name||"")}</strong><span>${esc(u.email||"")}</span>
+   <span>Plan: ${esc(planName)}${expiryTxt}</span><span>Checks this month: ${usage.check||0} / 5</span><span>Polishes this month: ${usage.polish||0} / 5</span>
+   ${isFree?'<a href="/pricing/">Upgrade to Pro</a>':''}<button id="logout">Sign out</button></div>`;
    $("#avatarBtn").onclick=()=>{const p=$("#acctPanel");p.hidden=!p.hidden;};
    $("#logout").onclick=()=>{localStorage.removeItem("dl_session");location.reload();};return;}
  }catch(e){}
