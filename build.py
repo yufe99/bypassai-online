@@ -2,6 +2,8 @@
 import os, json
 ROOT=os.path.join(os.path.dirname(__file__),"site")
 BASE="https://bypassai.online"
+ANALYTICS='''<script async src="https://www.googletagmanager.com/gtag/js?id=G-DQHF0G8E44"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-DQHF0G8E44');</script>
+<script type="text/javascript">(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","zk6p932p09");</script>'''
 TOOL='''<section class="tool" id="tool"><div class="tabs">
 <button class="tab on" data-tab="check">Pre-check</button><button class="tab" data-tab="polish">Polish</button></div>
 <label for="draft"><strong>Your draft</strong></label>
@@ -26,7 +28,7 @@ def page(path,title,desc,body,schema=None):
 <meta name="twitter:card" content="summary">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/style.css">{sch}</head><body>
+<link rel="stylesheet" href="/assets/style.css">{sch}{ANALYTICS}</head><body>
 <header><div class="wrap"><a class="logo" href="/">Draft<b>Lens</b></a>
 <nav><a class="hide" href="/how-it-works/">How it works</a><a class="hide" href="/turnitin-ai-detector/">Score guide</a>
 <a href="/pricing/">Pricing</a><span id="auth"></span></nav></div></header>
@@ -130,14 +132,14 @@ page("/privacy/","Privacy — DraftLens","What DraftLens collects, zero-retentio
 '''<article><h1>Privacy</h1><p class="muted">Last updated 20 December 2026.</p>
 <h2>Your drafts</h2><p>Pre-checks analyse signals in your browser session. Polish sends the text you submit to our editing model provider to produce the revision. Drafts are not stored by default and are not used to train our models. Do not paste confidential material you are not permitted to share with a processor.</p>
 <h2>Account data</h2><p>If you sign in with Google we receive your name, email, and profile picture to operate your account and plan. We do not sell personal data.</p>
-<h2>Cookies and analytics</h2><p>We use essential storage for sign-in and free-usage counters. Analytics, if enabled, are aggregate.</p>
+<h2>Cookies and analytics</h2><p>We use essential storage for sign-in and free-usage counters. We use Google Analytics 4 and Microsoft Clarity for aggregate usage analytics (pages visited, approximate region, device type); they do not receive your draft text.</p>
 <h2>Contact</h2><p>Questions or deletion requests: <!--email_off--><a href="mailto:hello@bypassai.online">hello@bypassai.online</a><!--/email_off--></p></article>''')
 page("/refund-policy/","Refund policy — DraftLens","14-day refunds on unused Pro plans and how to request one.",
 '''<article><h1>Refund policy</h1><p class="muted">Last updated 20 December 2026.</p>
 <p>Pro Monthly ($12.99/month) and Pro Yearly ($99/year) may be refunded in full within 14 days of purchase if the plan's word allowance is unused. After use, or after 14 days, subscriptions run to the end of the paid period when cancelled.</p>
 <p>Request a refund by emailing <!--email_off--><a href="mailto:hello@bypassai.online">hello@bypassai.online</a><!--/email_off--> from your account email with subject “Refund”. Approved refunds return to the original payment method.</p></article>''')
 # 404, sitemap, robots, llms, redirects, manifest
-open(os.path.join(ROOT,"404.html"),"w").write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>Not found — DraftLens</title><link rel="stylesheet" href="/assets/style.css"></head><body><main class="wrap"><article><h1>Page not found</h1><p><a href="/">Back to the pre-check</a></p></article></main></body></html>')
+open(os.path.join(ROOT,"404.html"),"w").write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>Not found — DraftLens</title><link rel="stylesheet" href="/assets/style.css">'+ANALYTICS+'</head><body><main class="wrap"><article><h1>Page not found</h1><p><a href="/">Back to the pre-check</a></p></article></main></body></html>')
 paths=["/","/pricing/","/how-it-works/","/turnitin-ai-detector/","/ai-detector/","/ai-checker/","/ai-score-meaning/","/ai-detection-false-positive/","/polish/","/terms/","/privacy/","/refund-policy/"]
 open(os.path.join(ROOT,"sitemap.xml"),"w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+
  "".join(f"<url><loc>{BASE}{p}</loc></url>\n" for p in paths)+"</urlset>\n")
