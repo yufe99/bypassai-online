@@ -20,6 +20,11 @@ TOOL='''<section class="tool" id="tool"><div class="tabs">
 <span class="muted" id="status" role="status"></span></div>
 <div id="output"></div>
 <p class="muted">Your text is analysed for editing signals. Estimates only — not a verdict, and not any institution's score. We do not store drafts by default.</p></section>'''
+TOOL_P=(TOOL.replace('<button class="tab on" data-tab="check">','<button class="tab" data-tab="check">')
+ .replace('<button class="tab" data-tab="polish">','<button class="tab on" data-tab="polish">')
+ .replace('<span id="toneRow" hidden>','<span id="toneRow">')
+ .replace('<button class="btn" id="checkBtn">','<button class="btn" id="checkBtn" hidden>')
+ .replace('<button class="btn" id="polishBtn" hidden>','<button class="btn" id="polishBtn">'))
 def page(path,title,desc,body,schema=None):
     canon=BASE+path
     sch=f'<script type="application/ld+json">{json.dumps(schema)}</script>' if schema else ""
@@ -54,9 +59,10 @@ faq=lambda items:{"@context":"https://schema.org","@type":"FAQPage","mainEntity"
 page("/","DraftLens — Check your draft before you submit",
  "Pre-check your draft for machine-like phrasing, understand what AI scores mean, and polish the voice. Editing estimates only, no verdicts.",
  f'''<section class="hero"><h1>Check your draft before you submit.</h1>
-<p class="lede">See which sentences read as stock, machine-like phrasing, understand what the numbers do and do not mean, then polish the voice until it sounds like you.</p>
+<p class="lede">Paste your draft: see which sentences read as stock, machine-like phrasing, then polish the voice until it sounds like you.</p>
+{TOOL}
 <p class="notice"><strong>An editing second opinion, not a verdict.</strong> DraftLens is independent and not affiliated with Turnitin or any institution. We never promise any institution's score, and this tool is not for disguising work that is not yours.</p>
-{TOOL}</section>
+</section>
 <section><h2>How the loop works</h2><div class="grid">
 <div class="card"><h3>1. Pre-check</h3><p>Sentence-by-sentence annotation, like a tutor's margin notes: stock phrases, even pacing, missing specifics.</p></div>
 <div class="card"><h3>2. Understand</h3><p>Plain-language guides to <a href="/ai-score-meaning/">what scores mean</a> and <a href="/ai-detection-false-positive/">why good writing gets flagged</a>.</p></div>
@@ -78,22 +84,23 @@ page("/pricing/","Pricing — DraftLens","Free pre-checks and polish, Pro monthl
 <h2>Pricing questions</h2><h3>Why word allowances?</h3><p>Editing models cost money per word, so plans are sized by words rather than unlimited promises we could not keep.</p>
 <h3>Does Pro change my score?</h3><p>No plan changes any institution's score. Pro gives you more room to revise and longer documents.</p></article>''')
 page("/how-it-works/","How DraftLens works","Pre-check, understand, polish, compare — the editing loop and its limits.",
-f'''<article><h1>How it works</h1>
-<p>DraftLens is built like a writing-centre session, in four steps.</p>
+f'''<article class="wide"><h1>How it works</h1>
+<p class="lede">Try it first — paste a draft below. The four steps under the tool explain what comes back.</p>{TOOL}
 <h2>1. Pre-check</h2><p>Paste up to 500 words free. Each sentence is annotated for editing signals: stock phrasing, uniform pacing, and missing specifics such as names, numbers, and examples. Results are shown as a Low / Mixed / High band with an estimated range — bands, because a single precise-looking percentage would claim accuracy no outside tool has.</p>
 <h2>2. Understand</h2><p>Read <a href="/ai-score-meaning/">what AI scores mean</a> and the <a href="/turnitin-ai-detector/">guide to institutional detectors</a>. Similarity percentages and AI-writing percentages measure different things, and neither proves authorship.</p>
 <h2>3. Polish</h2><p>Choose Natural, Formal, or Expressive. Citations, numbers, and technical terms are protected during revision. The goal is clarity and your voice, not disguise.</p>
 <h2>4. Compare</h2><p>See the before/after band, read the revision aloud, and restore anything that no longer sounds like you. Keep process drafts — they are your best evidence of authorship.</p>
-{TOOL}</article>''')
+</article>''')
 page("/turnitin-ai-detector/","Turnitin AI detector, explained — what the percentage means",
  "What an institutional AI-writing percentage means, why small percentages may not display, false positives, and how to pre-check your own draft.",
-f'''<article><h1>Turnitin AI detector, explained</h1>
+f'''<article class="wide"><h1>Turnitin AI detector, explained</h1>
+<p class="lede">Pre-check your own draft first — sentence by sentence, in bands. Then read what an institutional percentage does and does not mean.</p>{TOOL}
 <p class="notice">DraftLens is independent and <strong>not affiliated with Turnitin</strong>. This guide describes, in general terms, how institutional AI-writing indicators are commonly presented so you can read yours calmly. It cannot reproduce or predict any institution's result.</p>
 <h2>What the percentage is</h2><p>An AI-writing percentage is a model's estimate of how much of a document resembles machine-generated text. It is not a plagiarism score: similarity reports compare your text against sources, while AI indicators look at phrasing patterns. A high value is a prompt for a human conversation, not proof of misconduct.</p>
 <h2>Why small percentages may not show</h2><p>Institutions configure thresholds, and very low values are often displayed as an asterisk or suppressed, because estimates near zero are unreliable. If your report shows no percentage, that usually means “below the display threshold”, not a hidden accusation.</p>
 <h2>Why honest writing gets flagged</h2><p>Formulaic genres, lab-report conventions, heavy editing, and non-native phrasing can all look machine-like to a model. Research has found high false-positive rates for non-native English writing, which is why many institutions treat the indicator as one signal among several. See <a href="/ai-detection-false-positive/">false positives</a>.</p>
 <h2>Before you submit</h2><p>Pre-check your own draft for stock phrasing, add your specifics and sources, and keep dated drafts and notes. Then read <a href="/ai-score-meaning/">what scores mean</a>.</p>
-{TOOL}</article>''',faq([("Can DraftLens predict a Turnitin percentage?","No. DraftLens is independent, not affiliated with Turnitin, and shows editing signals only."),
+</article>''',faq([("Can DraftLens predict a Turnitin percentage?","No. DraftLens is independent, not affiliated with Turnitin, and shows editing signals only."),
 ("What does a low or missing percentage mean?","It usually means the estimate is below the institution's display threshold.")]))
 page("/ai-detector/","AI detector pre-check — sentence-by-sentence signals",
  "Paste a draft and see sentence-level machine-like phrasing signals in Low, Mixed, or High bands.",
@@ -107,14 +114,16 @@ f'''<article style="max-width:none"><h1>AI checker</h1>
 <h2>Submission checklist</h2><ul><li>Citations and numbers survive revision — polish protects them.</li><li>Every general claim has a specific example or source.</li><li>Transitions vary; no paragraph opens the same way twice.</li><li>You can explain every sentence aloud. If not, rewrite it.</li></ul></article>''')
 page("/ai-score-meaning/","What an AI score means — bands, ranges, and limits",
  "How to read AI-writing percentages and bands, why the same text scores differently, and what to do next.",
-'''<article><h1>What an AI score means</h1>
+f'''<article class="wide"><h1>What an AI score means</h1>
+<p class="lede">Run your draft through the pre-check, then read the band calmly with the guide below.</p>{TOOL}
 <p>An AI score is a probability-flavoured estimate from one model, trained on particular data, at one moment. Change the model, the text length, or a few sentences, and the number moves. That is why DraftLens reports <strong>bands with ranges</strong> instead of a single dramatic percentage.</p>
 <h2>Reading the bands</h2><p><strong>Low:</strong> few machine-like signals; the writing reads specific and varied. <strong>Mixed:</strong> some stock phrasing and even pacing; a light edit helps. <strong>High:</strong> many stock phrases and uniform pacing; revise the flagged sentences in your own words.</p>
 <h2>Why the same essay scores differently everywhere</h2><p>Systems differ in training data, thresholds, minimum lengths, and how they treat quotations and references. None of them observes you writing. Treat any single number as a weather report, not a court ruling.</p>
 <h2>What to do with a worrying score</h2><p>Do not chase the number. Add your evidence, examples, and reasoning; vary sentence rhythm naturally; keep drafts. If you are questioned, process evidence — notes, outlines, version history — matters far more than another detector's opinion. See <a href="/ai-detection-false-positive/">false positives</a> and the <a href="/turnitin-ai-detector/">institutional detector guide</a>.</p></article>''')
 page("/ai-detection-false-positive/","AI detection false positives — why good writing gets flagged",
  "Non-native phrasing, formulaic genres, and heavy editing can trigger AI indicators. What the research says and how to respond.",
-'''<article><h1>AI detection false positives</h1>
+f'''<article class="wide"><h1>AI detection false positives</h1>
+<p class="lede">See which of your sentences read as stock phrasing — then read why honest writing gets flagged.</p>{TOOL}
 <p>False positives are not rare edge cases. A Stanford study found detectors flagged a large share of essays by non-native English writers, while rarely flagging native-speaker writing. Formulaic genres — lab reports, legal boilerplate, methods sections — also resemble model output because both follow conventions.</p>
 <h2>Why it happens</h2><p>Models learn surface patterns: predictable transitions, even sentence lengths, generic vocabulary. Writers who learned English through textbooks, or who edited heavily for clarity, often produce exactly those patterns honestly.</p>
 <h2>If you are flagged</h2><ul><li>Stay calm and ask what evidence, beyond the indicator, is being considered.</li><li>Bring process evidence: outlines, notes, sources, dated drafts, version history.</li><li>Be ready to explain your argument and choices aloud.</li><li>Do not run your work through disguise tools; that creates the very problem you are denying.</li></ul>
@@ -122,7 +131,7 @@ page("/ai-detection-false-positive/","AI detection false positives — why good 
 page("/polish/","AI text polisher — clarity revision in three tones",
  "Polish a draft for clarity and voice in Natural, Formal, or Expressive tone, with citations and terms protected.",
 f'''<article style="max-width:none"><h1>Text polisher</h1>
-<p class="lede">Clarity revision that keeps your meaning, citations, and terms — then compare the signal band before and after.</p>{TOOL}
+<p class="lede">Clarity revision that keeps your meaning, citations, and terms — then compare the signal band before and after.</p>{TOOL_P}
 <h2>Tones</h2><p><strong>Natural</strong> for everyday clarity. <strong>Formal</strong> for reports and applications. <strong>Expressive</strong> when the draft reads flat. Whichever you choose, read the result aloud and put back anything that is not your voice.</p></article>''')
 page("/terms/","Terms of use — DraftLens","Terms for the DraftLens editing tool: acceptable use, subscriptions, cancellation, liability.",
 '''<article><h1>Terms of use</h1><p class="muted">Last updated 20 December 2026.</p>
