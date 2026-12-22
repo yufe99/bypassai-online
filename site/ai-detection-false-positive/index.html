@@ -7,12 +7,24 @@
 <meta name="twitter:card" content="summary">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/style.css?v=a380e7f1"><script async src="https://www.googletagmanager.com/gtag/js?id=G-DQHF0G8E44"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-DQHF0G8E44');</script>
+<link rel="stylesheet" href="/assets/style.css?v=58b06b22"><script async src="https://www.googletagmanager.com/gtag/js?id=G-DQHF0G8E44"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-DQHF0G8E44');</script>
 <script type="text/javascript">(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","zk6p932p09");</script></head><body>
 <header><div class="wrap"><a class="logo" href="/">Draft<b>Lens</b></a>
 <nav><a class="hide" href="/how-it-works/">How it works</a><a class="hide" href="/turnitin-ai-detector/">Score guide</a>
 <a href="/pricing/">Pricing</a><span id="auth"></span></nav></div></header>
-<main class="wrap"><article><h1>AI detection false positives</h1>
+<main class="wrap"><article class="wide"><h1>AI detection false positives</h1>
+<p class="lede">See which of your sentences read as stock phrasing — then read why honest writing gets flagged.</p><section class="tool" id="tool"><div class="tabs">
+<button class="tab on" data-tab="check">Pre-check</button><button class="tab" data-tab="polish">Polish</button></div>
+<label for="draft"><strong>Your draft</strong></label>
+<textarea id="draft" placeholder="Paste a paragraph or two. Free checks cover up to 500 words; free polish up to 300."></textarea>
+<div class="row"><span class="muted" id="wc">0 words</span>
+<span id="toneRow" hidden><label>Tone <select id="tone"><option value="standard">Natural</option>
+<option value="academic">Formal</option><option value="creative">Expressive</option></select></label></span>
+<button class="btn" id="checkBtn">Check my draft</button>
+<button class="btn" id="polishBtn" hidden>Polish for clarity</button>
+<span class="muted" id="status" role="status"></span></div>
+<div id="output"></div>
+<p class="muted">Your text is analysed for editing signals. Estimates only — not a verdict, and not any institution's score. We do not store drafts by default.</p></section>
 <p>False positives are not rare edge cases. A Stanford study found detectors flagged a large share of essays by non-native English writers, while rarely flagging native-speaker writing. Formulaic genres — lab reports, legal boilerplate, methods sections — also resemble model output because both follow conventions.</p>
 <h2>Why it happens</h2><p>Models learn surface patterns: predictable transitions, even sentence lengths, generic vocabulary. Writers who learned English through textbooks, or who edited heavily for clarity, often produce exactly those patterns honestly.</p>
 <h2>If you are flagged</h2><ul><li>Stay calm and ask what evidence, beyond the indicator, is being considered.</li><li>Bring process evidence: outlines, notes, sources, dated drafts, version history.</li><li>Be ready to explain your argument and choices aloud.</li><li>Do not run your work through disguise tools; that creates the very problem you are denying.</li></ul>
