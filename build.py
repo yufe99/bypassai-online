@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-import os, json, hashlib
+import os, json, hashlib, shutil
 ROOT=os.path.join(os.path.dirname(__file__),"site")
 def _ver(name):
     p=os.path.join(ROOT,"assets",name)
@@ -29,7 +29,7 @@ def page(path,title,desc,body,schema=None):
     canon=BASE+path
     sch=f'<script type="application/ld+json">{json.dumps(schema)}</script>' if schema else ""
     html=f'''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="192x192" href="/favicon.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <title>{title}</title><meta name="description" content="{desc}">
 <link rel="canonical" href="{canon}"><meta name="robots" content="index,follow">
 <meta property="og:title" content="{title}"><meta property="og:description" content="{desc}">
@@ -152,12 +152,13 @@ page("/refund-policy/","Refund policy — DraftLens","14-day refunds on unused P
 <p>Pro Monthly ($12.99/month) and Pro Yearly ($99/year) may be refunded in full within 14 days of purchase if the plan's word allowance is unused. After use, or after 14 days, subscriptions run to the end of the paid period when cancelled.</p>
 <p>Request a refund by emailing <!--email_off--><a href="mailto:hello@bypassai.online">hello@bypassai.online</a><!--/email_off--> from your account email with subject “Refund”. Approved refunds return to the original payment method.</p></article>''')
 # 404, sitemap, robots, llms, redirects, manifest
-open(os.path.join(ROOT,"404.html"),"w").write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>Not found — DraftLens</title><link rel="stylesheet" href="/assets/style.css?v='+CSS_V+'">'+ANALYTICS+'</head><body><main class="wrap"><article><h1>Page not found</h1><p><a href="/">Back to the pre-check</a></p></article></main></body></html>')
+open(os.path.join(ROOT,"404.html"),"w").write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>Not found — DraftLens</title><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="192x192" href="/favicon.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="stylesheet" href="/assets/style.css?v='+CSS_V+'">'+ANALYTICS+'</head><body><main class="wrap"><article><h1>Page not found</h1><p><a href="/">Back to the pre-check</a></p></article></main></body></html>')
 paths=["/","/pricing/","/how-it-works/","/turnitin-ai-detector/","/ai-detector/","/ai-checker/","/ai-score-meaning/","/ai-detection-false-positive/","/polish/","/terms/","/privacy/","/refund-policy/"]
 open(os.path.join(ROOT,"sitemap.xml"),"w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+
  "".join(f"<url><loc>{BASE}{p}</loc></url>\n" for p in paths)+"</urlset>\n")
 open(os.path.join(ROOT,"robots.txt"),"w").write(f"User-agent: *\nAllow: /\nSitemap: {BASE}/sitemap.xml\n")
 open(os.path.join(ROOT,"llms.txt"),"w").write("# DraftLens\nIndependent draft pre-check and clarity polish. Editing estimates only; not affiliated with Turnitin.\nFree: 5 checks/mo (500 words), 5 polishes/mo (300 words). Pro $12.99/mo 30k words; $99/yr 60k words.\nPages: "+", ".join(BASE+p for p in paths)+"\nContact: hello@bypassai.online\n")
 open(os.path.join(ROOT,"_redirects"),"w").write("/academic/ / 301\n/academic / 301\n/blog/bypass-gptzero/ /turnitin-ai-detector/ 301\n/blog/bypass-gptzero /turnitin-ai-detector/ 301\n")
-open(os.path.join(ROOT,"manifest.json"),"w").write(json.dumps({"name":"DraftLens","short_name":"DraftLens","start_url":"/","display":"standalone","background_color":"#fbf9f4","theme_color":"#14342b"}))
+open(os.path.join(ROOT,"manifest.json"),"w").write(json.dumps({"name":"DraftLens","short_name":"DraftLens","start_url":"/","display":"standalone","background_color":"#fbf9f4","theme_color":"#14342b","icons":[{"src":"/favicon.png","sizes":"192x192","type":"image/png"},{"src":"/apple-touch-icon.png","sizes":"180x180","type":"image/png"}]}))
+for _f in ("favicon.ico","favicon.png","apple-touch-icon.png"): shutil.copy(os.path.join(os.path.dirname(__file__),"static",_f),os.path.join(ROOT,_f))
 print("built",len(paths),"pages")
