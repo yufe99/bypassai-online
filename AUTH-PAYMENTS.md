@@ -17,10 +17,22 @@ Auto-renew; cancel hello@bypassai.online subject "Cancel Pro" >=24h
 before renewal; 14-day refund unused. Reviewer waffotester@gmail.com
 auto Pro Yearly.
 
-State 2026-12-21: code deployed (Pages bypass-ai 3fb9f6e9),
-/api/pay/status environment=test, ready=false, keysBound=false.
-Pricing buttons are checkout buttons (mailto removed); until setup
-completes they show "Paid checkout is being finalised".
+State 2026-12-23: PRODUCTION LIVE. Waffo audit approved 2026-12-23
+01:45; WAFFO_PRIVATE_KEY pasted by Alexander; wrangler.toml
+WAFFO_ENVIRONMENT=prod, WAFFO_STORE_ID=STO_1Ixn6RbE1JXUxu6jczDF15
+(test store id var kept for rollback); deployed ecee20a4.bypass-ai.
+admin-setup (x-admin-token, ADMIN_SETUP_TOKEN secret rotated
+2026-12-23, value not recorded) created prod products monthly
+PROD_40YTNcggQbsqXS5uR0dHrC $12.99, yearly
+PROD_0iEsdii3fhHHDuldAmJ8gv $99 (publish 400 = created published);
+webhook https://bypassai.online/api/waffo/webhook registered,
+10 events, testMode=false. /api/pay/status ready=true,
+environment=prod, mode=live, keysBound=true. Stale "being
+finalised" checkout copy removed; live pages swept clean.
+No real payment made; production checkout session not created
+(checkout requires signed-in owner identity).
+Test checkout 2026-12-22 (sandbox monthly, Pro to 2027-01-22)
+does not carry into prod; do not resubmit.
 
 Remaining (browser, secrets page-to-page paste only):
 1. pancake.waffo.ai create store DraftLens (personal/individual,
