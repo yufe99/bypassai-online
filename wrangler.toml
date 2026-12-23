@@ -11,7 +11,9 @@ compatibility_date = "2026-07-19"
 # /pricing/?admin_setup=1&storeId=STO_xxx by the signed-in owner.
 # Plans: Pro Monthly $12.99/mo 30,000 words/mo; Pro Yearly $99/yr
 # 60,000 words/mo. Prices canonical in functions/_lib/pay.js + site copy.
-WAFFO_ENVIRONMENT = "test"
+WAFFO_ENVIRONMENT = "prod"
+WAFFO_STORE_ID = "STO_1Ixn6RbE1JXUxu6jczDF15"
+WAFFO_TEST_STORE_ID = "STO_1Ixn6RbE1JXUxu6jczDF15"
 WAFFO_MERCHANT_ID = "MER_1FmIzFuGH5GGo16tUZn9sS"
 
 # Secrets (Pages project, never in this file, set one at a time only):
