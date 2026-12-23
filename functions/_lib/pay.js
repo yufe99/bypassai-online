@@ -210,9 +210,13 @@ async function waffoPost(env, path, bodyObj) {
 const unwrap = (e) => (e && typeof e === "object" ? (e.data && typeof e.data === "object" ? e.data : e) : null);
 
 export async function waffoAdminSetup(request, env) {
-  const id = await identity(request);
-  if (!id) return json({ error: "not_signed_in" }, 401);
-  if (id.email !== WAFFO_OWNER) return json({ error: "forbidden" }, 403);
+  // Auth: signed-in owner OR x-admin-token=ADMIN_SETUP_TOKEN secret.
+  const adminToken = request.headers.get("x-admin-token") || "";
+  if (!(env.ADMIN_SETUP_TOKEN && adminToken && adminToken === env.ADMIN_SETUP_TOKEN)) {
+    const id = await identity(request);
+    if (!id) return json({ error: "not_signed_in" }, 401);
+    if (id.email !== WAFFO_OWNER) return json({ error: "forbidden" }, 403);
+  }
   if (!kvBound(env)) return json({ error: "kv_not_bound" }, 503);
   const mode = waffoMode(env);
   if (!waffoConfigured(env)) return json({ ok: false, error: "waffo_not_configured", environment: mode.environment, hint: `Set ${mode.privateKeyName} secret (${mode.environment} key) on the Pages project bypass-ai first.` }, 503);
