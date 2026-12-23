@@ -43,9 +43,7 @@ function wireCheckout(){const q=new URLSearchParams(location.search);const s=loc
   try{const r=await fetch("/api/waffo/checkout",{method:"POST",headers:{"Content-Type":"application/json"},
     body:JSON.stringify({plan:btn.dataset.plan,token:s})});const d=await r.json();
    if(r.ok&&d.checkout_url){location.href=d.checkout_url;return;}
-   note(d.error==="store_not_ready"?"Paid checkout is being finalised — please check back shortly."
-     :d.error==="test_mode_owner_only"?"Paid checkout is being finalised — please check back shortly."
-     :"Checkout could not start. Please try again shortly.");
+   note("Checkout could not start. Please try again in a moment, or email hello@bypassai.online if it keeps failing.");
   }catch(e){note("Checkout could not start. Please try again shortly.");}
   btn.disabled=false;btn.textContent=old;});}
 // monthly free counters (5/month, aligned with pricing page)
