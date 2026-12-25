@@ -1,0 +1,113 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="192x192" href="/favicon.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<title>AI humanizer — rewrite an AI draft in your own voice</title><meta name="description" content="Paste an AI-drafted paragraph and rewrite it in a natural voice with the same three-tone polisher. A real, editable before-and-after example, and honest limits: no guaranteed detector scores.">
+<link rel="canonical" href="https://bypassai.online/ai-humanizer/"><meta name="robots" content="index,follow">
+<meta property="og:title" content="AI humanizer — rewrite an AI draft in your own voice"><meta property="og:description" content="Paste an AI-drafted paragraph and rewrite it in a natural voice with the same three-tone polisher. A real, editable before-and-after example, and honest limits: no guaranteed detector scores.">
+<meta property="og:url" content="https://bypassai.online/ai-humanizer/"><meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/style.css?v=58b06b22"><script async src="https://www.googletagmanager.com/gtag/js?id=G-DQHF0G8E44"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-DQHF0G8E44');</script>
+<script type="text/javascript">(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","zk6p932p09");</script></head><body>
+<header><div class="wrap"><a class="logo" href="/">Draft<b>Lens</b></a>
+<nav><a class="hide" href="/how-it-works/">How it works</a><a class="hide" href="/turnitin-ai-detector/">Score guide</a>
+<a href="/pricing/">Pricing</a><span id="auth"></span></nav></div></header>
+<main class="wrap"><article style="max-width:none"><h1>AI humanizer</h1>
+<p class="lede">Rewrite an AI-drafted paragraph in your own voice, then re-check the editing signal before you submit.</p><section class="tool" id="tool"><div class="tabs">
+<button class="tab" data-tab="check">Pre-check</button><button class="tab on" data-tab="polish">Polish</button></div>
+<label for="draft"><strong>Your draft</strong></label>
+<textarea id="draft" placeholder="Paste a paragraph or two. Free checks cover up to 500 words; free polish up to 300."></textarea>
+<div class="row"><span class="muted" id="wc">0 words</span>
+<span id="toneRow"><label>Tone <select id="tone"><option value="standard" selected>Natural</option>
+<option value="academic">Formal</option><option value="creative">Expressive</option></select></label></span>
+<button class="btn" id="checkBtn" hidden>Check my draft</button>
+<button class="btn" id="polishBtn">Polish for clarity</button>
+<span class="muted" id="status" role="status"></span></div>
+<div id="output"></div>
+<p class="muted">Your text is analysed for editing signals. Estimates only — not a verdict, and not any institution's score. We do not store drafts by default.</p></section>
+<p class="notice"><strong>A humanizer is an editing step, not a guarantee.</strong> This page runs the same three-tone engine as the <a href="/polish/">text polisher</a>, opened on the Natural preset. It changes how a draft reads; it does not promise that an <a href="/ai-detector/">AI detector</a> will score it lower. Detectors disagree with one another and with their own earlier versions, and no outside tool can see which system your school or employer uses. Keep your own facts, names, and phrasing, and never use a rewrite to pass off work that is not yours.</p>
+<h2>See it before you paste</h2>
+<p>Two paragraphs written by an AI, and the same paragraphs rewritten the way a person would say them. Both boxes are editable — change a word, then send the <em>Before</em> text into the tool above and polish it yourself.</p>
+<div id="examples"></div>
+<p class="muted">Worked examples for demonstration only. No detector score is promised, predicted, or implied.</p>
+<p class="muted">Related: <a href="/polish/">text polisher</a> · <a href="/ai-detector/">AI detector pre-check</a> · <a href="/ai-detection-false-positive/">why good writing gets flagged</a> · <a href="/">the pre-check loop</a></p>
+<h2>How to use it</h2>
+<ol><li>Paste the AI draft into the box. Free polish covers up to 300 words per document.</li>
+<li>Leave the tone on <strong>Natural</strong> — that is the preset this page opens with. Formal and Expressive stay available if the draft needs them.</li>
+<li>Polish, then read the result aloud. Put back your own facts, names, numbers, and turns of phrase, and delete anything that no longer sounds like you.</li>
+<li>Take the revision to the <a href="/ai-detector/">AI detector pre-check</a> and compare the band before and after. A lower band is a cleaner read, not a promise about anyone's result.</li></ol>
+<h2>What a humanizer can and cannot do</h2>
+<p>It can replace stock transitions and generic vocabulary with plain phrasing, break up uniform sentence lengths, and cut the throat-clearing that makes a draft sound machine-written.</p>
+<p>It cannot prove authorship, predict an institutional score, or tell you what your institution's detector will say. Those estimates move when the model, the text length, or a few sentences change. Read <a href="/ai-score-meaning/">what an AI score means</a> and <a href="/ai-detection-false-positive/">why honest writing gets flagged</a> before you draw conclusions from any number.</p>
+<p>If the flagged sentences were yours to begin with, the better fix is the one in the <a href="/polish/">text polisher</a>: add your specifics, sources, and reasoning, and keep dated drafts as your process evidence.</p></article></main>
+<footer><div class="wrap"><div class="foot">
+<div><h4>Tools</h4><ul><li><a href="/ai-detector/">AI detector pre-check</a></li><li><a href="/ai-checker/">AI checker</a></li><li><a href="/polish/">Text polisher</a></li><li><a href="/ai-humanizer/">AI humanizer</a></li></ul></div>
+<div><h4>Guides</h4><ul><li><a href="/turnitin-ai-detector/">Turnitin AI detector, explained</a></li><li><a href="/ai-score-meaning/">What an AI score means</a></li><li><a href="/ai-detection-false-positive/">False positives</a></li><li><a href="/how-it-works/">How it works</a></li></ul></div>
+<div><h4>Company</h4><ul><li><a href="/pricing/">Pricing</a></li><li><a href="/terms/">Terms</a></li><li><a href="/privacy/">Privacy</a></li><li><a href="/refund-policy/">Refund policy</a></li></ul></div>
+<div><h4>Contact</h4><ul><li><!--email_off--><a href="mailto:hello@bypassai.online">hello@bypassai.online</a><!--/email_off--></li></ul></div>
+</div><p class="muted" style="color:#b9b29c">DraftLens is an independent editing tool. Not affiliated with Turnitin or any institution. Scores here are editing estimates and cannot prove or disprove authorship.</p>
+</div></footer><script src="/assets/humanizer-examples.js" defer></script><script src="/assets/app.js?v=ce6bc7e1" defer></script>
+<script>
+document.addEventListener("DOMContentLoaded",function(){
+  var data=window.HUMANIZER_EXAMPLES;
+  var sel=document.getElementById("tone");
+  if(sel&&data&&data.preset){sel.value=data.preset;}
+  var host=document.getElementById("examples");
+  if(!host||!data||!data.pairs||!data.pairs.length){return;}
+  var load=function(text){
+    var input=document.getElementById("draft");
+    if(!input){return;}
+    input.value=text;
+    input.dispatchEvent(new Event("input",{bubbles:true}));
+    var tab=document.querySelector('.tab[data-tab="polish"]');
+    if(tab){tab.click();}
+    var status=document.getElementById("status");
+    if(status){status.textContent="Example loaded. Keep Natural and polish when ready.";}
+    var tool=document.getElementById("tool");
+    if(tool&&tool.scrollIntoView){tool.scrollIntoView({behavior:"smooth",block:"start"});}
+    input.focus();
+  };
+  data.pairs.forEach(function(pair,i){
+    var name=pair.label||("Example "+(i+1));
+    var card=document.createElement("div");
+    card.className="card";
+    card.style.margin="0 0 18px";
+    var h=document.createElement("h3");
+    h.textContent=name;
+    card.appendChild(h);
+    var beforeLabel=document.createElement("p");
+    beforeLabel.className="muted";
+    beforeLabel.textContent="Before — the AI draft (editable)";
+    card.appendChild(beforeLabel);
+    var before=document.createElement("textarea");
+    before.id="example-before-"+i;
+    before.className="example-before";
+    before.setAttribute("aria-label",name+" — AI draft");
+    before.value=pair.before||"";
+    card.appendChild(before);
+    var afterLabel=document.createElement("p");
+    afterLabel.className="muted";
+    afterLabel.textContent="After — rewritten in a human voice (editable)";
+    card.appendChild(afterLabel);
+    var after=document.createElement("textarea");
+    after.id="example-after-"+i;
+    after.className="example-after";
+    after.setAttribute("aria-label",name+" — rewritten");
+    after.value=pair.after||"";
+    card.appendChild(after);
+    if(pair.why){
+      var why=document.createElement("p");
+      why.className="muted";
+      why.textContent=pair.why;
+      card.appendChild(why);
+    }
+    var btn=document.createElement("button");
+    btn.type="button";
+    btn.className="btn";
+    btn.textContent="Polish this example in the tool";
+    btn.onclick=function(){load(before.value);};
+    card.appendChild(btn);
+    host.appendChild(card);
+  });
+});
+</script></body></html>
