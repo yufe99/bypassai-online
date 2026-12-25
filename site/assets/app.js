@@ -1,5 +1,55 @@
 const API="https://bypass-ai-api.yufe99.workers.dev";
-const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const $=s=>document.querySelector(s),$=s=>[...document.querySelectorAll(s)];
+// ---- static analytics (production only; no API/settings dependency) ----
+const analyticsTags={plausible:{src:'https://plausible.shipsolo.io/js/script.js',domain:'bypassai.online'},gtm:'',cloudflare:''};
+const ANALYTICS_CONSENT_KEY='dl_analytics_consent';
+// The page's existing GA4/Clarity tags are the site's analytics setting; a stored denial or shipsite:analytics-consent false turns these public tags off.
+let analyticsConsent=true;
+try{const stored=localStorage.getItem(ANALYTICS_CONSENT_KEY);if(stored==='denied')analyticsConsent=false;}catch(e){}
+function analyticsAllowed(){return analyticsConsent&&!window.__shipsiteAnalyticsDenied;}
+function setAnalyticsConsent(value){analyticsConsent=!!value;try{localStorage.setItem(ANALYTICS_CONSENT_KEY,analyticsConsent?'granted':'denied');}catch(e){}if(analyticsConsent)loadAnalyticsTags();}
+window.addEventListener('shipsite:analytics-consent',e=>setAnalyticsConsent(!!(e&&e.detail)));
+function isProductionHost(){return location.hostname==='bypassai.online';}
+function loadAnalyticsTags(){
+ if(!isProductionHost()||!analyticsAllowed())return;
+ const p=analyticsTags.plausible;
+ if(p&&p.src&&p.domain&&!document.querySelector('script[data-shipsite-vendor=plausible]')){
+  const s=document.createElement('script');s.defer=true;s.async=true;s.src=p.src;
+  s.setAttribute('data-domain',p.domain);s.setAttribute('data-shipsite-vendor','plausible');document.head.appendChild(s);
+ }
+ if(analyticsTags.gtm&&!document.querySelector('script[data-shipsite-vendor=gtm]')){
+  const s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtm.js?id='+encodeURIComponent(analyticsTags.gtm);
+  s.setAttribute('data-shipsite-vendor','gtm');document.head.appendChild(s);
+ }
+ if(analyticsTags.cloudflare&&!document.querySelector('script[data-shipsite-vendor=cloudflare-beacon]')){
+  const s=document.createElement('script');s.defer=true;s.src='https://static.cloudflareinsights.com/beacon.min.js';
+  s.setAttribute('data-cf-beacon',JSON.stringify({token:analyticsTags.cloudflare}));
+  s.setAttribute('data-shipsite-vendor','cloudflare-beacon');document.head.appendChild(s);
+ }
+}
+function reportSiteEvent(name,props){
+ if(!analyticsAllowed())return;
+ try{
+  const body=JSON.stringify({name,path:location.pathname,props:props||{},sid:''});
+  fetch('/api/_site/events',{method:'POST',headers:{'Content-Type':'application/json'},body,keepalive:true}).catch(()=>{});
+ }catch(e){}
+}
+let pageViewReported=false;
+function reportPageView(){
+ if(pageViewReported)return;pageViewReported=true;
+ const props={};
+ try{
+  const ref=document.referrer;let refHost='';
+  if(ref){const h=new URL(ref).hostname;if(h&&h!==location.hostname)refHost=h;}
+  const nav=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];
+  const entrance=(!ref||refHost)&&(!nav||nav.type!=='reload');
+  if(entrance)props.entrance=true;
+  if(refHost)props.referrer=refHost;
+  const utm=new URLSearchParams(location.search).get('utm_source');
+  if(utm)props.utm_source=utm.slice(0,80);
+ }catch(e){}
+ reportSiteEvent('page_view',props);
+}
 // session from OAuth redirect
 (()=>{const q=new URLSearchParams(location.search);const s=q.get("session")||q.get("token");if(s){localStorage.setItem("dl_session",s);history.replaceState({},"",location.pathname);}})();
 let acct=null; // entitlement from /api/pay/account (plan/tier/words)
@@ -38,6 +88,7 @@ function wireCheckout(){const q=new URLSearchParams(location.search);const s=loc
        :"Payment received; your plan will appear here within a minute. Refresh if it does not.");})
    .catch(()=>note("Payment received; refresh in a minute to see your plan."));}
  $$(".checkout-btn").forEach(btn=>btn.onclick=async()=>{
+  reportSiteEvent('cta_click',{plan:btn.dataset.plan,moment:'page',offer_id:btn.dataset.plan});
   if(!s){location.href=`${API}/auth/google/login`;return;}
   btn.disabled=true;const old=btn.textContent;btn.textContent="Opening checkout…";
   try{const r=await fetch("/api/waffo/checkout",{method:"POST",headers:{"Content-Type":"application/json"},
@@ -97,21 +148,28 @@ function wireTool(){const checkBtn=$("#checkBtn"),polishBtn=$("#polishBtn");if(!
     if(!r.ok){status.innerHTML=esc(d.hint||d.error||"Word allowance reached.")+' <a href="/pricing/">See plans</a>';return;}
     acct.words_used=d.words_used;
    }catch(e){/* allowance check unavailable; do not block the read */}
+   reportSiteEvent('task_start',{task:'check'});
    status.textContent="Reading your draft…";renderCheck(t,out);
+   reportSiteEvent('task_complete',{task:'check'});
    status.textContent=`Done. Words this month: ${acct.words_used} / ${acct.words_allowance}.`;out.scrollIntoView({behavior:"smooth"});return;}
-  const u=usage("check",5);if(!u.ok){status.innerHTML='Free monthly checks used up. <a href="/pricing/">See Pro</a>';return;}
-  status.textContent="Reading your draft…";renderCheck(t,out);status.textContent=`Done. ${5-u.u.check} free checks left this month.`;out.scrollIntoView({behavior:"smooth"});};
+  const u=usage('check',5);if(!u.ok){status.innerHTML='Free monthly checks used up. <a href="/pricing/">See Pro</a>';return;}
+  reportSiteEvent('task_start',{task:'check'});
+  status.textContent="Reading your draft…";renderCheck(t,out);
+  reportSiteEvent('task_complete',{task:'check'});
+  status.textContent=`Done. ${5-u.u.check} free checks left this month.`;out.scrollIntoView({behavior:"smooth"});};
  polishBtn.onclick=async()=>{const t=input.value.trim();if(words(t)<10){status.textContent="Paste a paragraph to polish.";return;}
   await loadAccount();
   const maxPolish=isPro()?(acct.max_polish_words||2000):300;
   if(words(t)>maxPolish){status.textContent=isPro()?`Polish covers up to ${maxPolish} words per document. Split longer drafts.`:"Free polish covers up to 300 words. Pro raises the limit.";return;}
   const u=usagePeek("polish",5);if(!isPro()&&!u.ok){status.innerHTML='Free monthly polishes used up. <a href="/pricing/">See Pro</a>';return;}
+  reportSiteEvent('task_start',{task:'polish'});
   const before=analyze(t).overall;status.textContent="Polishing for clarity and voice…";polishBtn.disabled=true;
   try{const r=await fetch("/api/polish",{method:"POST",headers:{"Content-Type":"application/json"},
     body:JSON.stringify({text:t,mode:$("#tone").value,token:localStorage.getItem("dl_session")||undefined})});const d=await r.json();
    if(!r.ok)throw new Error(d.error||"Polish service unavailable");
    const committed=isPro()?null:usageCommit("polish");
    if(isPro()&&typeof d.words_used==="number")acct.words_used=d.words_used;
+   reportSiteEvent('task_complete',{task:'polish'});
    const after=analyze(d.result).overall;const[bb]=band(before),[ab]=band(after);
    out.innerHTML=`<h3>Polished draft</h3><div class="polished">${esc(d.result).replace(/\n+/g,"</p><p>")}</div>
    <div class="compare"><div><span>Before</span><strong>${bb}</strong><small>signal band</small></div><div class="arrow">→</div>
@@ -119,9 +177,10 @@ function wireTool(){const checkBtn=$("#checkBtn"),polishBtn=$("#polishBtn");if(!
    <p class="muted">Band change is our editing estimate only. Read it aloud and make it yours before submitting — your own examples and phrasing matter more than any score.</p>
    <button class="btn" id="usePolished">Use polished text &amp; re-check</button> <button class="btn ghost" id="copyPolished">Copy</button>`;
    $("#usePolished").onclick=()=>{input.value=d.result;count();renderCheck(d.result,out);};
-   $("#copyPolished").onclick=()=>navigator.clipboard.writeText(d.result);
+   $("#copyPolished").onclick=()=>{reportSiteEvent('export',{format:'text'});navigator.clipboard.writeText(d.result);};
    status.textContent=isPro()?`Done. Words this month: ${acct.words_used} / ${acct.words_allowance}.`
      :`Done. ${typeof d.remaining==="number"?d.remaining:5-committed.polish} free polishes left this month.`;
-  }catch(e){status.textContent=e.message+" Please try again shortly.";}
+  }catch(e){reportSiteEvent('task_error',{task:'polish',reason:'provider_error'});status.textContent=e.message+" Please try again shortly.";}
   polishBtn.disabled=false;out.scrollIntoView({behavior:"smooth"});};}
-document.addEventListener("DOMContentLoaded",()=>{authUI();wireTool();wireCheckout();});
+document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;const el=t.closest('a[download],[data-shipsite-export]');if(el)reportSiteEvent('export',{format:el.getAttribute('download')||'file'});});
+document.addEventListener('DOMContentLoaded',()=>{authUI();wireTool();wireCheckout();loadAnalyticsTags();reportPageView();});
