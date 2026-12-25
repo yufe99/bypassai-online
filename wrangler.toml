@@ -27,3 +27,13 @@ WAFFO_MERCHANT_ID = "MER_1FmIzFuGH5GGo16tUZn9sS"
 [[kv_namespaces]]
 binding = "SUBSCRIPTIONS"
 id = "22bdc1f52b8c4870b08bfd8541f3d3e8"
+
+# Events store: the Worker writes POST /api/_site/events rows into
+# shipsite_events here (schema in migrations/0001_shipsite_events.sql).
+# The placeholder id is resolved by the deploy agent to the real database
+# named "bypass-ai-events" in the owner's account (found first, else created).
+# Keep this binding in place; never swap in a billing, preview or other site's database.
+[[d1_databases]]
+binding = "DB"
+database_name = "bypass-ai-events"
+database_id = "00000000-0000-0000-0000-000000000000"
