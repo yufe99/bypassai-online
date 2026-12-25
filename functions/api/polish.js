@@ -120,31 +120,44 @@ export async function onRequestPost({ request, env }) {
     ? `Keep these exactly as written: ${protect.join(" | ")}\n\nDraft:\n${text}`
     : `Draft:\n${text}`;
 
-  let upstream, data;
-  try {
-    upstream = await fetch(`${base}/chat/completions`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${env.SENSENOVA_API_KEY}` },
-      body: JSON.stringify({
-        model,
-        messages: [{ role: "system", content: system }, { role: "user", content: user }],
-        temperature: 0.6,
-        max_tokens: Math.min(4000, Math.max(1200, words * 2)),
-      }),
-    });
-    data = await upstream.json().catch(() => null);
-  } catch {
-    return json({ error: "Polish service unavailable. Please try again shortly." }, 502);
+  // One automatic retry for transient upstream failures (network error,
+  // 429/5xx, empty result) and for a revision that dropped a protected
+  // citation/number. Quota is still counted only after a final success.
+  let data = null, result = null, attempts = 0, protectionFailed = false;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    attempts++;
+    protectionFailed = false;
+    try {
+      const upstream = await fetch(`${base}/chat/completions`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${env.SENSENOVA_API_KEY}` },
+        body: JSON.stringify({
+          model,
+          messages: [{ role: "system", content: system }, { role: "user", content: user }],
+          temperature: 0.6,
+          max_tokens: Math.min(4000, Math.max(1200, words * 2)),
+        }),
+      });
+      data = await upstream.json().catch(() => null);
+      result = data?.choices?.[0]?.message?.content?.trim() || null;
+      if (upstream.ok && result) {
+        // Citation/number protection: never hand back a corrupted revision.
+        const missing = protect.filter((t) => !result.includes(t));
+        if (!missing.length) break;
+        protectionFailed = true;
+        result = null;
+      } else if (!upstream.ok && upstream.status !== 429 && upstream.status < 500) {
+        break; // non-transient upstream error: retrying will not help
+      }
+    } catch {
+      result = null; // network error: retry once
+    }
+    if (attempt === 0) await new Promise((r) => setTimeout(r, 700));
   }
-  const result = data?.choices?.[0]?.message?.content?.trim();
-  if (!upstream.ok || !result) {
-    return json({ error: "Polish service unavailable. Please try again shortly.", code: "upstream" }, 502);
-  }
-  // Citation/number protection check: if anything protected vanished, fail
-  // without deducting quota rather than hand back a corrupted revision.
-  const missing = protect.filter((t) => !result.includes(t));
-  if (missing.length) {
-    return json({ error: "The revision dropped a citation or number, so we discarded it. Please try again.", code: "protection" }, 502);
+  if (!result) {
+    return protectionFailed
+      ? json({ error: "The revision dropped a citation or number, so we discarded it. Please try again.", code: "protection", attempts }, 502)
+      : json({ error: "Polish service unavailable. Please try again shortly.", code: "upstream", attempts }, 502);
   }
 
   let headers = {}, proUsage = null;
@@ -159,6 +172,7 @@ export async function onRequestPost({ request, env }) {
     result,
     tone: mode,
     model,
+    attempts,
     plan: isPro ? "pro" : "free",
     ...(proUsage || {}),
     usage: {
