@@ -7,7 +7,7 @@ def _ver(name):
 APP_V=_ver("app.js"); CSS_V=_ver("style.css")
 BASE="https://bypassai.online"
 ANALYTICS='''<script async src="https://www.googletagmanager.com/gtag/js?id=G-DQHF0G8E44"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-DQHF0G8E44');</script>
-<script type="text/javascript">(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","zk6p932p09");</script>'''
+<script type="text/javascript">if(location.hostname==="bypassai.online"){(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","zk6p932p09");}</script>'''
 TOOL='''<section class="tool" id="tool"><div class="tabs">
 <button class="tab on" data-tab="check">Pre-check</button><button class="tab" data-tab="polish">Polish</button></div>
 <label for="draft"><strong>Your draft</strong></label>

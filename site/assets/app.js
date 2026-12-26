@@ -54,6 +54,27 @@ function usage(kind,limit){const u=usageState();
 // peek without deducting; commit only after a successful polish
 function usagePeek(kind,limit){const u=usageState();return{ok:u[kind]<limit,u};}
 function usageCommit(kind){const u=usageState();u[kind]++;localStorage.setItem("dl_usage",JSON.stringify(u));return u;}
+// ---- shared event helper: every event goes through here ----
+function track(name,props){if(!name)return;
+ const data=props&&typeof props==="object"?props:{};
+ window.clarity?.("event", name);
+ window.clarity?.("set", "funnel_step", name);
+ const rec={name,path:location.pathname,at:new Date().toISOString()};
+ (window.__shipsiteEvents=window.__shipsiteEvents||[]).push(rec);
+ try{const body=JSON.stringify({name,path:location.pathname,props:data,sid:""});
+  if(typeof fetch==="function")fetch("/api/_site/events",{method:"POST",headers:{"Content-Type":"application/json"},body,keepalive:true}).catch(()=>{});
+  else if(navigator.sendBeacon)navigator.sendBeacon("/api/_site/events",new Blob([body],{type:"application/json"}));
+ }catch(e){}}
+function pageViewProps(){const p={};
+ const nav=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0];
+ const reloaded=!!(nav&&nav.type==="reload");
+ const ref=document.referrer||"";let refHost="";
+ if(ref){try{const h=new URL(ref).hostname;if(h&&h!==location.hostname)refHost=h;}catch(e){}}
+ const entrance=!reloaded&&(!ref||!!refHost);
+ if(entrance){p.entrance=true;if(refHost)p.referrer=refHost;
+  const q=new URLSearchParams(location.search);
+  ["utm_source","utm_medium","utm_campaign","utm_content"].forEach(k=>{const v=q.get(k);if(v)p[k]=v.slice(0,64);});}
+ return p;}
 // ---- heuristic pre-check: signals, not a verdict ----
 const CLICHE=["delve","furthermore","moreover","additionally","in conclusion","it is important to note","plays a crucial role","rapidly evolving","cutting-edge","landscape","testament","comprehensive","intricate","showcases","multifaceted","leverage","utilize","in today's","when it comes to","a wide range of","not only","but also","overall,","ultimately,","significantly","various","numerous","essential","vital","foster","enhance","robust","seamless","pivotal","realm","tapestry","underscore","highlight the importance"];
 function sentences(t){return (t.match(/[^.!?]+[.!?]+["')\]]*|\S[^.!?]*$/g)||[]).map(s=>s.trim()).filter(s=>s.split(/\s+/).length>=3);}
@@ -97,19 +118,20 @@ function wireTool(){const checkBtn=$("#checkBtn"),polishBtn=$("#polishBtn");if(!
     if(!r.ok){status.innerHTML=esc(d.hint||d.error||"Word allowance reached.")+' <a href="/pricing/">See plans</a>';return;}
     acct.words_used=d.words_used;
    }catch(e){/* allowance check unavailable; do not block the read */}
-   status.textContent="Reading your draft…";renderCheck(t,out);
+   track("task_start");status.textContent="Reading your draft…";renderCheck(t,out);track("task_complete");
    status.textContent=`Done. Words this month: ${acct.words_used} / ${acct.words_allowance}.`;out.scrollIntoView({behavior:"smooth"});return;}
   const u=usage("check",5);if(!u.ok){status.innerHTML='Free monthly checks used up. <a href="/pricing/">See Pro</a>';return;}
-  status.textContent="Reading your draft…";renderCheck(t,out);status.textContent=`Done. ${5-u.u.check} free checks left this month.`;out.scrollIntoView({behavior:"smooth"});};
+  track("task_start");status.textContent="Reading your draft…";renderCheck(t,out);track("task_complete");status.textContent=`Done. ${5-u.u.check} free checks left this month.`;out.scrollIntoView({behavior:"smooth"});};
  polishBtn.onclick=async()=>{const t=input.value.trim();if(words(t)<10){status.textContent="Paste a paragraph to polish.";return;}
   await loadAccount();
   const maxPolish=isPro()?(acct.max_polish_words||2000):300;
   if(words(t)>maxPolish){status.textContent=isPro()?`Polish covers up to ${maxPolish} words per document. Split longer drafts.`:"Free polish covers up to 300 words. Pro raises the limit.";return;}
   const u=usagePeek("polish",5);if(!isPro()&&!u.ok){status.innerHTML='Free monthly polishes used up. <a href="/pricing/">See Pro</a>';return;}
-  const before=analyze(t).overall;status.textContent="Polishing for clarity and voice…";polishBtn.disabled=true;
+  const before=analyze(t).overall;status.textContent="Polishing for clarity and voice…";polishBtn.disabled=true;track("task_start");
+  let errReason="";
   try{const r=await fetch("/api/polish",{method:"POST",headers:{"Content-Type":"application/json"},
     body:JSON.stringify({text:t,mode:$("#tone").value,token:localStorage.getItem("dl_session")||undefined})});const d=await r.json();
-   if(!r.ok)throw new Error(d.error||"Polish service unavailable");
+   if(!r.ok){errReason="provider_error";throw new Error(d.error||"Polish service unavailable");}
    const committed=isPro()?null:usageCommit("polish");
    if(isPro()&&typeof d.words_used==="number")acct.words_used=d.words_used;
    const after=analyze(d.result).overall;const[bb]=band(before),[ab]=band(after);
@@ -120,8 +142,9 @@ function wireTool(){const checkBtn=$("#checkBtn"),polishBtn=$("#polishBtn");if(!
    <button class="btn" id="usePolished">Use polished text &amp; re-check</button> <button class="btn ghost" id="copyPolished">Copy</button>`;
    $("#usePolished").onclick=()=>{input.value=d.result;count();renderCheck(d.result,out);};
    $("#copyPolished").onclick=()=>navigator.clipboard.writeText(d.result);
+   track("task_complete");
    status.textContent=isPro()?`Done. Words this month: ${acct.words_used} / ${acct.words_allowance}.`
      :`Done. ${typeof d.remaining==="number"?d.remaining:5-committed.polish} free polishes left this month.`;
-  }catch(e){status.textContent=e.message+" Please try again shortly.";}
+  }catch(e){if(!errReason)errReason="network";track("task_error",{reason:errReason});status.textContent=e.message+" Please try again shortly.";}
   polishBtn.disabled=false;out.scrollIntoView({behavior:"smooth"});};}
-document.addEventListener("DOMContentLoaded",()=>{authUI();wireTool();wireCheckout();});
+document.addEventListener("DOMContentLoaded",()=>{authUI();wireTool();wireCheckout();track("page_view",pageViewProps());});
