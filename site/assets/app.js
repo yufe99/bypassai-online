@@ -84,9 +84,17 @@ function renderCheck(text,target){const{rows,overall}=analyze(text);lastCheck={t
 function words(t){return t.trim()?t.trim().split(/\s+/).length:0;}
 function wireTool(){const checkBtn=$("#checkBtn"),polishBtn=$("#polishBtn");if(!checkBtn)return;
  const input=$("#draft"),out=$("#output"),status=$("#status");
+ // /bypass-ai/ keeps the loop on one screen: scroll to the tool, not to the result block.
+ const ba=!!polishBtn.closest(".ba-tool");
+ const reveal=el=>{if(ba){const r=el.closest(".ba-tool")||el;r.scrollIntoView({behavior:"smooth",block:"start"});}else el.scrollIntoView({behavior:"smooth"});};
  const count=()=>{$("#wc").textContent=words(input.value)+" words";};input.addEventListener("input",count);count();
- $$(".tab").forEach(t=>t.onclick=()=>{$$(".tab").forEach(x=>x.classList.toggle("on",x===t));
+ $(".tab").forEach(t=>t.onclick=()=>{$(".tab").forEach(x=>x.classList.toggle("on",x===t));
   $("#toneRow").hidden=t.dataset.tab!=="polish";checkBtn.hidden=t.dataset.tab!=="check";polishBtn.hidden=t.dataset.tab!=="polish";});
+ // /bypass-ai/: Natural is the default preset and the button names the tone it will use.
+ const toneSel=$("#tone");
+ if(ba&&toneSel){const syncTone=()=>{const o=toneSel.options[toneSel.selectedIndex];
+   polishBtn.textContent=`Rewrite in ${(o&&o.text.trim())||"Natural"} tone`;};
+  toneSel.value="standard";syncTone();toneSel.addEventListener("change",syncTone);}
  checkBtn.onclick=async()=>{const t=input.value.trim();const w=words(t);if(w<25){status.textContent="Paste at least 25 words for a useful read.";return;}
   await loadAccount();
   const maxCheck=isPro()?(acct.max_check_words||5000):500;
@@ -98,17 +106,17 @@ function wireTool(){const checkBtn=$("#checkBtn"),polishBtn=$("#polishBtn");if(!
     acct.words_used=d.words_used;
    }catch(e){/* allowance check unavailable; do not block the read */}
    status.textContent="Reading your draft…";renderCheck(t,out);
-   status.textContent=`Done. Words this month: ${acct.words_used} / ${acct.words_allowance}.`;out.scrollIntoView({behavior:"smooth"});return;}
+   status.textContent=`Done. Words this month: ${acct.words_used} / ${acct.words_allowance}.`;reveal(out);return;}
   const u=usage("check",5);if(!u.ok){status.innerHTML='Free monthly checks used up. <a href="/pricing/">See Pro</a>';return;}
-  status.textContent="Reading your draft…";renderCheck(t,out);status.textContent=`Done. ${5-u.u.check} free checks left this month.`;out.scrollIntoView({behavior:"smooth"});};
+  status.textContent="Reading your draft…";renderCheck(t,out);status.textContent=`Done. ${5-u.u.check} free checks left this month.`;reveal(out);};
  polishBtn.onclick=async()=>{const t=input.value.trim();if(words(t)<10){status.textContent="Paste a paragraph to polish.";return;}
   await loadAccount();
   const maxPolish=isPro()?(acct.max_polish_words||2000):300;
   if(words(t)>maxPolish){status.textContent=isPro()?`Polish covers up to ${maxPolish} words per document. Split longer drafts.`:"Free polish covers up to 300 words. Pro raises the limit.";return;}
   const u=usagePeek("polish",5);if(!isPro()&&!u.ok){status.innerHTML='Free monthly polishes used up. <a href="/pricing/">See Pro</a>';return;}
-  const before=analyze(t).overall;status.textContent="Polishing for clarity and voice…";polishBtn.disabled=true;
+  const before=analyze(t).overall;status.textContent="Polishing for clarity and voice…";polishBtn.disabled=true;if(ba)out.innerHTML="";
   try{const r=await fetch("/api/polish",{method:"POST",headers:{"Content-Type":"application/json"},
-    body:JSON.stringify({text:t,mode:$("#tone").value,token:localStorage.getItem("dl_session")||undefined})});const d=await r.json();
+    body:JSON.stringify({text:t,mode:(toneSel&&toneSel.value)||"standard",token:localStorage.getItem("dl_session")||undefined})});const d=await r.json();
    if(!r.ok)throw new Error(d.error||"Polish service unavailable");
    const committed=isPro()?null:usageCommit("polish");
    if(isPro()&&typeof d.words_used==="number")acct.words_used=d.words_used;
@@ -122,6 +130,7 @@ function wireTool(){const checkBtn=$("#checkBtn"),polishBtn=$("#polishBtn");if(!
    $("#copyPolished").onclick=()=>navigator.clipboard.writeText(d.result);
    status.textContent=isPro()?`Done. Words this month: ${acct.words_used} / ${acct.words_allowance}.`
      :`Done. ${typeof d.remaining==="number"?d.remaining:5-committed.polish} free polishes left this month.`;
-  }catch(e){status.textContent=e.message+" Please try again shortly.";}
-  polishBtn.disabled=false;out.scrollIntoView({behavior:"smooth"});};}
+  }catch(e){status.textContent=e.message+" Please try again shortly.";
+   if(ba)out.innerHTML=`<p class="notice" role="alert">${esc(String(e.message||"Polish service unavailable."))} Please try again shortly.</p>`;}
+  polishBtn.disabled=false;reveal(out);};}
 document.addEventListener("DOMContentLoaded",()=>{authUI();wireTool();wireCheckout();});
