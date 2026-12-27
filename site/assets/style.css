@@ -22,8 +22,12 @@ select{padding:10px;border:1px solid var(--line);border-radius:8px;background:#f
 .sent{border-radius:4px;padding:1px 2px}.s0{background:var(--low)}.s1{background:var(--mid)}.s2{background:var(--high)}.sent.flash{outline:2px solid var(--gold)}
 .band{display:inline-block;padding:5px 14px;border-radius:999px;font-weight:700}.band-low{background:var(--low)}.band-mixed{background:var(--mid)}.band-high{background:var(--high)}
 .notes{color:#43535a}.loc{background:none;border:0;color:var(--deep2);font-weight:700;cursor:pointer;padding:0}
-.polished{background:#fffdf8;border:1px solid var(--line);border-radius:10px;padding:18px;white-space:pre-wrap}
+.polished{background:#fffdf8;border:1px solid var(--line);border-radius:10px;padding:18px;white-space:pre-wrap;overflow-wrap:anywhere}
+.polished p{margin:0 0 12px}.polished p:last-child{margin-bottom:0}
+mark.prot{background:#fff3c4;color:inherit;padding:0 2px;border-radius:3px}
 .compare{display:flex;gap:22px;align-items:center;margin:18px 0}.compare div{display:grid}.compare strong{font-family:Newsreader,serif;font-size:30px;color:var(--deep)}
+.compare small{color:var(--muted);font-size:13px}.compare .arrow{color:var(--muted);font-size:22px}
+.compare strong[data-band=low]{color:#2f6b3f}.compare strong[data-band=high]{color:#9b3b2a}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;margin:26px 0}
 .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:22px}.card h3{margin-top:0}
 .price{font-family:Newsreader,serif;font-size:44px;color:var(--deep)}.card ul{padding-left:18px;color:#43535a}
@@ -31,4 +35,20 @@ select{padding:10px;border:1px solid var(--line);border-radius:8px;background:#f
 article{max-width:760px;padding:30px 0}article h1{font-size:40px;margin:0 0 10px}article.wide{max-width:none}article.wide>p,article.wide>h2,article.wide>ul,article.wide>.notice{max-width:760px}article h2{margin-top:36px}
 footer{background:var(--deep);color:#d8d2bf;margin-top:60px;padding:38px 0}footer a{color:#e9e4d4}
 .foot{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:24px}.foot h4{color:#fff;margin:0 0 10px}.foot ul{list-style:none;padding:0;margin:0;display:grid;gap:7px;font-size:14.5px}
-@media(max-width:640px){.hero{padding-top:22px}.hero h1{font-size:32px}article h1{font-size:30px}textarea{min-height:130px}nav{gap:12px}nav a.hide{display:none}header .wrap{gap:14px}}
+/* shared blocks for page copy: hint under H1, editable example, band legend, before/after, Q&A, steps */
+.hint{color:var(--muted);font-size:15px;margin:0 0 14px;max-width:760px}
+.example{background:#fff;border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:10px;padding:14px 16px;margin:14px 0;color:#43535a;font-size:15.5px}
+.example h4{margin:0 0 8px;font-family:Newsreader,serif;color:var(--deep);font-size:17px}
+.example p{margin:0 0 8px}.example p:last-child{margin-bottom:0}
+.example .draft{background:#fffdf8;border:1px dashed var(--line);border-radius:8px;padding:10px 12px;margin:8px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-size:14px;color:var(--muted);margin:10px 0}
+.legend .band{padding:3px 10px;font-size:13px}
+.ba{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0}
+.ba>div{background:#fffdf8;border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.ba h4{margin:0 0 8px;font-family:Newsreader,serif;color:var(--deep);font-size:17px}
+.ba p{margin:0 0 8px;color:#43535a;font-size:15.5px}.ba p:last-child{margin-bottom:0}
+.ba .band{font-size:13px;padding:3px 10px}
+.steps{padding-left:20px}.steps li{margin:10px 0}
+.qa dt{font-weight:700;color:var(--deep);margin-top:16px}.qa dd{margin:4px 0 0;color:#43535a}
+@media(max-width:640px){.hero{padding-top:22px}.hero h1{font-size:32px}article h1{font-size:30px}textarea{min-height:130px}nav{gap:12px}nav a.hide{display:none}header .wrap{gap:14px}.ba{grid-template-columns:1fr}.compare{gap:12px}.compare strong{font-size:26px}}
+@media(max-width:420px){.wrap{padding:0 14px}.tool{padding:14px;margin:12px 0}.tabs{gap:6px}.tab{padding:7px 13px;font-size:15px}textarea{min-height:112px;padding:12px;font-size:16px}select,textarea{max-width:100%}.row{gap:10px}.btn{padding:11px 16px;font-size:15px}.lede{font-size:17px}}
