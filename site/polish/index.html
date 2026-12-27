@@ -13,6 +13,7 @@
 <nav><a class="hide" href="/how-it-works/">How it works</a><a class="hide" href="/turnitin-ai-detector/">Score guide</a><a class="hide" href="/what-ai-detector-do-colleges-use/">Colleges</a><a class="hide" href="/canvas-ai-detector/">Canvas</a>
 <a href="/pricing/">Pricing</a><span id="auth"></span></nav></div></header>
 <main class="wrap"><article style="max-width:none"><h1>Text polisher</h1>
+<p class="hint">Paste a draft, pick a tone, and compare the band before and after.</p>
 <p class="lede">Clarity revision that keeps your meaning, citations, and terms — then compare the signal band before and after.</p><section class="tool" id="tool"><div class="tabs">
 <button class="tab" data-tab="check">Pre-check</button><button class="tab on" data-tab="polish">Polish</button></div>
 <label for="draft"><strong>Your draft</strong></label>
@@ -25,7 +26,45 @@
 <span class="muted" id="status" role="status"></span></div>
 <div id="output"></div>
 <p class="muted">Your text is analysed for editing signals. Estimates only — not a verdict, and not any institution's score. We do not store drafts by default.</p></section>
-<h2>Tones</h2><p><strong>Natural</strong> for everyday clarity. <strong>Formal</strong> for reports and applications. <strong>Expressive</strong> when the draft reads flat. Whichever you choose, read the result aloud and put back anything that is not your voice.</p></article></main>
+<h2>Try polishing the sample draft</h2>
+<p>The box above is preloaded with a real, editable example draft — change any word before you run it. It is the same text shown here, so you can see what the tool starts from.</p>
+<div class="example">
+<h4>Sample draft (preloaded above)</h4>
+<p class="draft">Urban tree cover plays a crucial role in cooling city streets. In a 2021 review of 42 cities, canopy above 30% lowered peak summer surface temperature by about 3 °C (Smith, 2021). Furthermore, a wide range of studies show measurable benefits for public health. This matters most in neighbourhoods where air conditioning is scarce.</p>
+</div>
+<p>Replace the sample with your own paragraph to <strong>polish my draft</strong>, pick Natural, Formal or Expressive, then press <strong>Polish for clarity</strong>. This text polisher keeps citations and terms intact and shows the band before and after. <a href="#tool">Back to the tool</a>.</p>
+<h2>Tones: what each of the three tones changes</h2>
+<p><strong>Natural</strong> for everyday clarity. <strong>Formal</strong> for reports and applications. <strong>Expressive</strong> when the draft reads flat. Whichever you choose, read the result aloud and put back anything that is not your voice.</p>
+<ul>
+<li><strong>Natural</strong> — plain, clear, conversational academic English: trims stock transitions and evens out rhythm while keeping your voice.</li>
+<li><strong>Formal</strong> — a precise, measured academic register: removes contractions and casual phrasing, and leaves claims and citations alone.</li>
+<li><strong>Expressive</strong> — vivid, varied sentence rhythm and concrete verbs: still clear and honest, and never adds new claims or examples.</li>
+</ul>
+<p>All three tones protect the same things: citations, numbers, dates, proper names and technical terms stay exactly as written.</p>
+<h2>Real before/after: citations and terms stay unchanged</h2>
+<p>Here is the sample draft after one Natural-tone pass. Only stock phrasing changed; the facts, citation and technical terms did not.</p>
+<div class="ba">
+<div><h4>Before (sample draft)</h4><p>Urban tree cover plays a crucial role in cooling city streets. In a 2021 review of 42 cities, canopy above 30% lowered peak summer surface temperature by about 3 °C (Smith, 2021). Furthermore, a wide range of studies show measurable benefits for public health. This matters most in neighbourhoods where air conditioning is scarce.</p></div>
+<div><h4>After (Natural tone)</h4><p>Urban tree cover keeps city streets cooler. In a 2021 review of <mark class="prot">42</mark> cities, canopy above <mark class="prot">30%</mark> lowered peak summer surface temperature by about <mark class="prot">3 °C</mark> <mark class="prot">(Smith, 2021)</mark>. Studies also show measurable benefits for public health. This matters most in neighbourhoods where air conditioning is scarce.</p></div>
+</div>
+<p class="muted">Both versions contain the same citations and numbers — <mark class="prot">(Smith, 2021)</mark>, 2021, <mark class="prot">42</mark>, <mark class="prot">30%</mark>, <mark class="prot">3 °C</mark> — and the same technical terms: canopy, peak summer surface temperature, air conditioning. If a revision ever drops a citation or number, the polisher discards it and asks you to try again.</p>
+<h2>Polish, then re-run the pre-check to compare bands</h2>
+<p>The shared pre-check scores both versions, so you can see whether the edit moved the band. On the sample draft, the original lands in <strong>Mixed</strong> and the Natural-tone version in <strong>Low</strong>.</p>
+<div class="compare" data-before="mixed" data-after="low" data-before-score="43" data-after-score="30"><div><span>Before</span><strong data-band="mixed">Mixed</strong><small>signal band</small></div><div class="arrow">→</div><div><span>After</span><strong data-band="low">Low</strong><small>signal band</small></div></div>
+<div class="legend"><span class="band band-low">Low</span> few machine-like signals <span class="band band-mixed">Mixed</span> some stock phrasing <span class="band band-high">High</span> many stock phrases</div>
+<p>After you polish, press <strong>Use polished text &amp; re-check</strong> to run the shared pre-check on the result and compare the two bands side by side. <a href="#tool">Try it on the sample draft</a>. The band is an editing estimate only — not a verdict and not any institution's score; see <a href="/ai-score-meaning/">what an AI score means</a>.</p>
+<h2>FAQ</h2>
+<dl class="qa">
+<dt>Will polishing change my citations, numbers or technical terms?</dt>
+<dd>No. Citations like <mark class="prot">(Smith, 2021)</mark>, numbers, dates, proper names and technical terms stay exactly as written. If a revision drops one, it is discarded and you are asked to try again.</dd>
+<dt>Which tone should I pick?</dt>
+<dd>Natural for everyday clarity, Formal for reports and applications, Expressive when a draft reads flat. Whichever you choose, read the result aloud and put back anything that is not your voice.</dd>
+<dt>Is the Low / Mixed / High band a verdict?</dt>
+<dd>No. Low, Mixed and High are editing estimates from the shared pre-check, not a verdict and not any institution's score. See <a href="/ai-detection-false-positive/">why good writing gets flagged</a> and <a href="/turnitin-ai-detector/">the score guide</a>.</dd>
+<dt>Can I polish text online without installing anything?</dt>
+<dd>Yes. Paste a paragraph into the box above and press Polish for clarity. Drafts are analysed for editing signals and we do not store drafts by default.</dd>
+</dl>
+</article></main>
 <footer><div class="wrap"><div class="foot">
 <div><h4>Tools</h4><ul><li><a href="/ai-detector/">AI detector pre-check</a></li><li><a href="/ai-checker/">AI checker</a></li><li><a href="/polish/">Text polisher</a></li></ul></div>
 <div><h4>Guides</h4><ul><li><a href="/turnitin-ai-detector/">Turnitin AI detector, explained</a></li><li><a href="/what-ai-detector-do-colleges-use/">What AI detector do colleges use?</a></li><li><a href="/canvas-ai-detector/">Canvas AI detector</a></li><li><a href="/ai-score-meaning/">What an AI score means</a></li><li><a href="/ai-detection-false-positive/">False positives</a></li><li><a href="/how-it-works/">How it works</a></li></ul></div>
