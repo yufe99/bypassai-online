@@ -33,8 +33,8 @@ def page(path,title,desc,body,schema=None):
 <title>{title}</title><meta name="description" content="{desc}">
 <link rel="canonical" href="{canon}"><meta name="robots" content="index,follow">
 <meta property="og:title" content="{title}"><meta property="og:description" content="{desc}">
-<meta property="og:url" content="{canon}"><meta property="og:type" content="website">
-<meta name="twitter:card" content="summary">
+<meta property="og:url" content="{canon}"><meta property="og:type" content="website"><meta property="og:image" content="https://bypassai.online/apple-touch-icon.png">
+<meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://bypassai.online/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/style.css?v={CSS_V}">{sch}{ANALYTICS}</head><body>
@@ -53,6 +53,7 @@ def page(path,title,desc,body,schema=None):
     os.makedirs(d,exist_ok=True)
     open(os.path.join(d,"index.html"),"w").write(html)
 
+APP_SCHEMA={"@context":"https://schema.org","@type":"WebApplication","name":"DraftLens","url":BASE+"/","applicationCategory":"EducationalApplication","operatingSystem":"Web","description":"Draft pre-check for machine-like phrasing plus clarity polish. Editing estimates only, not any institution's score.","offers":[{"@type":"Offer","name":"Free (5 pre-checks and 5 polishes per month)","price":"0","priceCurrency":"USD","url":BASE+"/pricing/"},{"@type":"Offer","name":"Pro Monthly (30,000 words/month)","price":"12.99","priceCurrency":"USD","url":BASE+"/pricing/"},{"@type":"Offer","name":"Pro Yearly (60,000 words/month)","price":"99","priceCurrency":"USD","url":BASE+"/pricing/"}]}
 faq=lambda items:{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
  {"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}} for q,a in items]}
 
@@ -62,6 +63,7 @@ page("/","DraftLens — Check your draft before you submit",
 <p class="lede">Paste your draft: see which sentences read as stock, machine-like phrasing, then polish the voice until it sounds like you.</p>
 {TOOL}
 <p class="notice"><strong>An editing second opinion, not a verdict.</strong> DraftLens is independent and not affiliated with Turnitin or any institution. We never promise any institution's score, and this tool is not for disguising work that is not yours.</p>
+<p class="trust"><span>Drafts not stored by default</span><span>Estimates only — never an institution's score</span><span>14-day refund on unused Pro plans</span><span><a href="/privacy/">Privacy</a></span><span><a href="/refund-policy/">Refund policy</a></span></p>
 </section>
 <section><h2>How the loop works</h2><div class="grid">
 <div class="card"><h3>1. Pre-check</h3><p>Sentence-by-sentence annotation, like a tutor's margin notes: stock phrases, even pacing, missing specifics.</p></div>
@@ -72,17 +74,25 @@ page("/","DraftLens — Check your draft before you submit",
 <h3>Will this tell me my institution's score?</h3><p>No. Different systems use different models, and none can be reproduced from outside. We show editing signals in your text, in bands rather than false precision.</p>
 <h3>Is my draft stored?</h3><p>Checks run on signal analysis and drafts are not stored by default. Polish sends the text you submit to our editing model and returns the revision.</p>
 <h3>What should I do with a high band?</h3><p>Revise the flagged sentences with your own examples, sources, and phrasing. Specifics are both better writing and the clearest sign of authorship. Keep your drafts and notes.</p>
-</section>''',faq([("Will this tell me my institution's score?","No. DraftLens shows editing signals in bands, not any institution's score."),
-("Is my draft stored?","Drafts are not stored by default.")]))
+</section>
+<section><h2>Planned features — get notified</h2>
+<p>Voice profiles, document upload, report export and before/after history are planned, not yet available. Leave your email and we will tell you when they launch — occasional updates only, no spam. We store your email only for these updates; email us any time to be removed. See our <a href="/privacy/">privacy page</a>.</p>
+<form class="subscribe" id="subscribeForm">
+<input type="email" id="subscribeEmail" placeholder="you@example.com" autocomplete="email" required aria-label="Email address">
+<input type="text" id="subscribeWebsite" tabindex="-1" autocomplete="off" style="display:none" aria-hidden="true">
+<button class="btn" type="submit">Notify me</button>
+</form><p class="muted" id="subscribeMsg" role="status"></p></section>
+''',[APP_SCHEMA,faq([("Will this tell me my institution's score?","No. DraftLens shows editing signals in bands, not any institution's score."),
+("Is my draft stored?","Drafts are not stored by default.")])])
 page("/pricing/","Pricing — DraftLens","Free pre-checks and polish, Pro monthly and yearly plans with larger word allowances.",
 '''<article style="max-width:none"><h1>Pricing</h1><p class="lede">Start free. Upgrade when drafts get longer than a taste.</p>
 <div class="grid">
 <div class="card"><h3>Free</h3><div class="price">$0</div><ul><li>5 pre-checks / month, up to 500 words</li><li>5 polishes / month, up to 300 words</li><li>All three tones (Natural, Formal, Expressive)</li><li>Sentence annotation &amp; score guides</li></ul><a class="btn" href="/#tool">Start free</a></div>
 <div class="card"><h3>Pro Monthly</h3><div class="price">$12.99<span class="muted">/mo</span></div><ul><li>30,000 words / month, check + polish</li><li>Longer documents per check and polish</li><li>All three tones</li><li>Planned: voice profile, document upload &amp; report export, before/after history</li></ul><button class="btn checkout-btn" data-plan="monthly">Pro — $12.99/mo</button></div>
 <div class="card best"><span class="badge">Best value</span><h3>Pro Yearly</h3><div class="price">$99<span class="muted">/yr</span></div><ul><li>60,000 words / month, check + polish</li><li>Longer documents per check and polish</li><li>All three tones</li><li>Priority support</li><li>Planned: voice profiles, batch documents, glossary</li></ul><button class="btn checkout-btn" data-plan="yearly">Pro — $99/yr</button></div>
-</div><p class="muted">Subscriptions auto-renew until cancelled. Cancel any time by emailing <!--email_off--><a href="mailto:hello@bypassai.online">hello@bypassai.online</a><!--/email_off--> with subject “Cancel Pro” at least 24 hours before renewal; access runs to the end of the paid period. 14-day refund on unused plans — see the <a href="/refund-policy/">refund policy</a>.</p>
+</div><p class="trust"><span>Secure hosted checkout</span><span>14-day refund on unused plans (<a href="/refund-policy/">refund policy</a>)</span><span>Cancel any time by email — access runs to period end</span><span>Drafts not stored by default (<a href="/privacy/">privacy</a>)</span></p><p class="muted">Subscriptions auto-renew until cancelled. Cancel any time by emailing <!--email_off--><a href="mailto:hello@bypassai.online">hello@bypassai.online</a><!--/email_off--> with subject “Cancel Pro” at least 24 hours before renewal; access runs to the end of the paid period. 14-day refund on unused plans — see the <a href="/refund-policy/">refund policy</a>.</p>
 <h2>Pricing questions</h2><h3>Why word allowances?</h3><p>Editing models cost money per word, so plans are sized by words rather than unlimited promises we could not keep.</p>
-<h3>Does Pro change my score?</h3><p>No plan changes any institution's score. Pro gives you more room to revise and longer documents.</p></article>''')
+<h3>Does Pro change my score?</h3><p>No plan changes any institution's score. Pro gives you more room to revise and longer documents.</p></article>''',APP_SCHEMA)
 page("/how-it-works/","How DraftLens works","Pre-check, understand, polish, compare — the editing loop and its limits.",
 f'''<article class="wide"><h1>How it works</h1>
 <p class="lede">Try it first — paste a draft below. The four steps under the tool explain what comes back.</p>{TOOL}
@@ -238,9 +248,10 @@ page("/terms/","Terms of use — DraftLens","Terms for the DraftLens editing too
 <h2>Liability</h2><p>The service is provided as-is. To the extent permitted by law, our liability is limited to fees paid in the preceding 12 months. Breach of these terms may result in suspension or termination without refund.</p>
 <h2>Contact</h2><p><!--email_off--><a href="mailto:hello@bypassai.online">hello@bypassai.online</a><!--/email_off--></p></article>''')
 page("/privacy/","Privacy — DraftLens","What DraftLens collects, zero-retention defaults for drafts, and your choices.",
-'''<article><h1>Privacy</h1><p class="muted">Last updated 20 December 2026.</p>
+'''<article><h1>Privacy</h1><p class="muted">Last updated 29 December 2026.</p>
 <h2>Your drafts</h2><p>Pre-checks analyse signals in your browser session. Polish sends the text you submit to our editing model provider to produce the revision. Drafts are not stored by default and are not used to train our models. Do not paste confidential material you are not permitted to share with a processor.</p>
 <h2>Account data</h2><p>If you sign in with Google we receive your name, email, and profile picture to operate your account and plan. We do not sell personal data.</p>
+<h2>Update sign-ups</h2><p>If you leave your email for planned-feature updates, we store it only to send those updates. Email us any time to be removed.</p>
 <h2>Cookies and analytics</h2><p>We use essential storage for sign-in and free-usage counters. We use Google Analytics 4 and Microsoft Clarity for aggregate usage analytics (pages visited, approximate region, device type); they do not receive your draft text.</p>
 <h2>Contact</h2><p>Questions or deletion requests: <!--email_off--><a href="mailto:hello@bypassai.online">hello@bypassai.online</a><!--/email_off--></p></article>''')
 page("/refund-policy/","Refund policy — DraftLens","14-day refunds on unused Pro plans and how to request one.",
