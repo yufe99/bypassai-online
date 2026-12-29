@@ -71,6 +71,10 @@ function analyze(text){const ss=sentences(text);const avg=ss.reduce((a,s)=>a+s.s
  const rows=ss.map(s=>({s,...scoreSentence(s,avg)}));
  const overall=Math.round(rows.reduce((a,r)=>a+r.score,0)/Math.max(1,rows.length));return{rows,overall};}
 function esc(t){return t.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+
+// share a result summary (band only, never draft text)
+async function shareResult(text,btn){const data={title:"DraftLens result",text,url:"https://bypassai.online/"};try{if(navigator.share){await navigator.share(data);}else{await navigator.clipboard.writeText(text+" https://bypassai.online/");if(btn)btn.textContent="Copied — paste to share";}}catch(e){}}
+function wireSubscribe(){const f=$("#subscribeForm");if(!f)return;f.addEventListener("submit",async ev=>{ev.preventDefault();const m=$("#subscribeMsg");m.textContent="Saving…";try{const r=await fetch("/api/subscribe",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:$("#subscribeEmail").value,website:$("#subscribeWebsite").value,source:"home"})});const d=await r.json();m.textContent=r.ok?(d.already?"You are already on the list.":"Saved — we will email you when planned features launch."):(d.error||"Could not save. Please try again.");if(r.ok)f.reset();}catch(e){m.textContent="Network error — please try again.";}});}
 let lastCheck=null;
 function renderCheck(text,target){const{rows,overall}=analyze(text);lastCheck={text,overall,rows};const[b,desc]=band(overall);
  const lo=Math.max(0,overall-12),hi=Math.min(100,overall+12);
@@ -78,7 +82,9 @@ function renderCheck(text,target){const{rows,overall}=analyze(text);lastCheck={t
  <p>${desc}</p><p class="muted">Estimated range ${lo}–${hi} on our own signal scale. This is an editing estimate, not a verdict and not any institution's score.</p></div></div>
  <div class="annotated">${rows.map((r,i)=>`<span class="sent s${r.score<35?0:r.score<62?1:2}" data-i="${i}" title="${esc(r.notes.join("; ")||"No strong signals")}">${esc(r.s)}</span>`).join(" ")}</div>
  <ol class="notes">${rows.map((r,i)=>r.notes.length?`<li><button class="loc" data-i="${i}">Sentence ${i+1}</button> ${esc(r.notes.join("; "))}</li>`:"").join("")}</ol>
- <p class="muted">Next step: polish the flagged sentences, then check again to compare. <a href="/ai-score-meaning/">What scores mean</a> · <a href="/ai-detection-false-positive/">Why good writing gets flagged</a></p>`;
+ <p class="muted">Next step: polish the flagged sentences, then check again to compare. <a href="/ai-score-meaning/">What scores mean</a> · <a href="/ai-detection-false-positive/">Why good writing gets flagged</a></p>
+ <p><button class="btn share" id="shareCheck" type="button">Share result</button> <span class="muted">Shares the band only — never your draft text.</span></p>`;
+ const sc=target.querySelector("#shareCheck");if(sc)sc.onclick=()=>shareResult(`My draft pre-check: ${b} machine-like signals (estimated range ${lo}–${hi} on DraftLens' own scale). An editing estimate, not any institution's score.`,sc);
  target.querySelectorAll(".loc").forEach(btn=>btn.onclick=()=>{const el=target.querySelector(`.sent[data-i="${btn.dataset.i}"]`);el.scrollIntoView({behavior:"smooth",block:"center"});el.classList.add("flash");setTimeout(()=>el.classList.remove("flash"),1600);});
  return overall;}
 function words(t){return t.trim()?t.trim().split(/\s+/).length:0;}
@@ -117,11 +123,12 @@ function wireTool(){const checkBtn=$("#checkBtn"),polishBtn=$("#polishBtn");if(!
    <div class="compare"><div><span>Before</span><strong>${bb}</strong><small>signal band</small></div><div class="arrow">→</div>
    <div><span>After</span><strong>${ab}</strong><small>signal band</small></div></div>
    <p class="muted">Band change is our editing estimate only. Read it aloud and make it yours before submitting — your own examples and phrasing matter more than any score.</p>
-   <button class="btn" id="usePolished">Use polished text &amp; re-check</button> <button class="btn ghost" id="copyPolished">Copy</button>`;
+   <button class="btn" id="usePolished">Use polished text &amp; re-check</button> <button class="btn share" id="copyPolished">Copy</button> <button class="btn share" id="sharePolish" type="button">Share result</button> <span class="muted">Shares the bands only — never your text.</span>`;
    $("#usePolished").onclick=()=>{input.value=d.result;count();renderCheck(d.result,out);};
    $("#copyPolished").onclick=()=>navigator.clipboard.writeText(d.result);
+   $("#sharePolish").onclick=e=>shareResult(`DraftLens polish: ${bb} → ${ab} machine-like signal band. An editing estimate, not any institution's score.`,e.currentTarget);
    status.textContent=isPro()?`Done. Words this month: ${acct.words_used} / ${acct.words_allowance}.`
      :`Done. ${typeof d.remaining==="number"?d.remaining:5-committed.polish} free polishes left this month.`;
   }catch(e){status.textContent=e.message+" Please try again shortly.";}
   polishBtn.disabled=false;out.scrollIntoView({behavior:"smooth"});};}
-document.addEventListener("DOMContentLoaded",()=>{authUI();wireTool();wireCheckout();});
+document.addEventListener("DOMContentLoaded",()=>{authUI();wireTool();wireCheckout();wireSubscribe();});
