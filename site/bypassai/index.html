@@ -1,0 +1,59 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="192x192" href="/favicon.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<title>bypassai guide — how AI detectors work and how to use the tool</title><meta name="description" content="How AI detectors really work — writing signals, not verdicts — and how to use DraftLens to paste a draft, see machine-like sentences, revise in three tones, and compare before and after.">
+<link rel="canonical" href="https://bypassai.online/bypassai/"><meta name="robots" content="index,follow">
+<meta property="og:title" content="bypassai guide — how AI detectors work and how to use the tool"><meta property="og:description" content="How AI detectors really work — writing signals, not verdicts — and how to use DraftLens to paste a draft, see machine-like sentences, revise in three tones, and compare before and after.">
+<meta property="og:url" content="https://bypassai.online/bypassai/"><meta property="og:type" content="website"><meta property="og:image" content="https://bypassai.online/apple-touch-icon.png">
+<meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://bypassai.online/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/style.css?v=916320a3"><script async src="https://www.googletagmanager.com/gtag/js?id=G-DQHF0G8E44"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-DQHF0G8E44');</script>
+<script type="text/javascript">(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","zk6p932p09");</script></head><body>
+<header><div class="wrap"><a class="logo" href="/">Draft<b>Lens</b></a>
+<nav><a class="hide" href="/how-it-works/">How it works</a><a class="hide" href="/turnitin-ai-detector/">Score guide</a><a class="hide" href="/ai-detector-accuracy/">Accuracy</a><a class="hide" href="/what-ai-detector-do-colleges-use/">Colleges</a><a class="hide" href="/canvas-ai-detector/">Canvas</a>
+<a href="/pricing/">Pricing</a><span id="auth"></span></nav></div></header>
+<main class="wrap"><article class="wide"><h1>bypassai guide: detector principles and rewriting your draft</h1>
+<p class="lede">bypassai (also written “bypass ai”) is a search phrase for understanding how AI detectors read a draft — and how to use this site's tool to revise your own writing with clarity and specifics.</p>
+<p class="notice">DraftLens is an independent editing tool, not affiliated with Turnitin or any institution. The bands below are editing estimates — they cannot prove or promise any institution's score.</p>
+<section class="tool" id="tool"><div class="tabs">
+<button class="tab on" data-tab="check">Pre-check</button><button class="tab" data-tab="polish">Polish</button></div>
+<label for="draft"><strong>Your draft</strong></label>
+<textarea id="draft" placeholder="Paste a paragraph or two. Free checks cover up to 500 words; free polish up to 300."></textarea>
+<div class="row"><span class="muted" id="wc">0 words</span>
+<span id="toneRow" hidden><label>Tone <select id="tone"><option value="standard">Natural</option>
+<option value="academic">Formal</option><option value="creative">Expressive</option></select></label></span>
+<button class="btn" id="checkBtn">Check my draft</button>
+<button class="btn" id="polishBtn" hidden>Polish for clarity</button>
+<span class="muted" id="status" role="status"></span></div>
+<div id="output"></div>
+<p class="muted">Your text is analysed for editing signals. Estimates only — not a verdict, and not any institution's score. We do not store drafts by default.</p></section>
+<h2>1. How AI detectors work</h2><p>Detectors don't judge authorship. They look at writing signals: predictable transitions, uniform sentence lengths, generic vocabulary, and missing specifics like names, numbers, and examples. When many of those signals appear together, a model estimates that the prose resembles machine-generated text.</p>
+<p>That is a pattern match, not a proof. A high score means a model thinks the writing looks machine-like; it does not mean a specific person, tool, or process produced it. Institutions use these estimates as one input under their own policy, and every detector has false positives. No independent tool — including DraftLens — can reproduce or promise any institution's score.</p>
+<h2>2. How to use the tool on this page</h2><ol>
+<li><strong>Paste your draft</strong> into the tool above. Free checks cover up to 500 words; free polish up to 300.</li>
+<li><strong>Run the pre-check.</strong> Each sentence is annotated for machine-like phrasing, and you get a Low / Mixed / High band with an estimated range instead of a single dramatic percentage.</li>
+<li><strong>Polish for clarity, not disguise.</strong> Choose Natural, Formal, or Expressive. Citations, numbers, and technical terms are protected during revision, so your sources and specifics stay intact.</li>
+<li><strong>Compare before and after.</strong> Re-check the revised draft, read it aloud, and restore anything that no longer sounds like you.</li>
+</ol>
+<p>You can also try the tool on the <a href="/">home page</a> or read the <a href="/ai-detector/">AI detector pre-check page</a> for more about the signals.</p>
+<h2>3. When to trust a high or low score</h2>
+<p><strong>Trust a low band</strong> when the writing is specific, varied, and clearly yours — it's a useful sanity check before you submit.</p>
+<p><strong>Trust a high band as a revision prompt, not a verdict.</strong> Revise the flagged sentences with your own examples, sources, and phrasing. Keep dated drafts and notes.</p>
+<p><strong>Manually review when:</strong></p><ul>
+<li>The draft mixes quotations, citations, or copied boilerplate — those passages can look machine-like without being AI.</li>
+<li>The text is formulaic: lab reports, methods sections, legal templates, or heavily edited prose.</li>
+<li>The writer learned English from textbooks or is a non-native speaker — research shows higher false-positive rates there.</li>
+<li>The score disagrees with your process evidence, such as outlines, notes, and version history.</li>
+<li>You're about to submit and the score surprises you. Read the flagged sentences aloud and add specifics before you do.</li>
+</ul>
+<p>In those cases, don't chase the number. Revise the writing itself, keep your drafts, and follow your course policy. If a flag becomes a question, process evidence matters far more than any detector's opinion.</p>
+<h2>Next steps</h2>
+<p>Run the <a href="/">pre-check on the home page</a>, or read the <a href="/ai-detector/">AI detector pre-check</a> guide. If your institution uses Turnitin, see <a href="/turnitin-ai-detector/">the Turnitin AI detector guide</a> and <a href="/what-does-turnitin-ai-percentage-mean/">what the percentage means, band by band</a>.</p>
+</article></main>
+<footer><div class="wrap"><div class="foot">
+<div><h4>Tools</h4><ul><li><a href="/ai-detector/">AI detector pre-check</a></li><li><a href="/ai-checker/">AI checker</a></li><li><a href="/polish/">Text polisher</a></li></ul></div>
+<div><h4>Guides</h4><ul><li><a href="/turnitin-ai-detector/">Turnitin AI detector, explained</a></li><li><a href="/what-ai-detector-do-colleges-use/">What AI detector do colleges use?</a></li><li><a href="/canvas-ai-detector/">Canvas AI detector</a></li><li><a href="/ai-score-meaning/">What an AI score means</a></li><li><a href="/ai-detector-accuracy/">AI detector accuracy</a></li><li><a href="/ai-detection-false-positive/">False positives</a></li><li><a href="/how-it-works/">How it works</a></li></ul></div>
+<div><h4>Company</h4><ul><li><a href="/pricing/">Pricing</a></li><li><a href="/terms/">Terms</a></li><li><a href="/privacy/">Privacy</a></li><li><a href="/refund-policy/">Refund policy</a></li></ul></div>
+<div><h4>Contact</h4><ul><li><!--email_off--><a href="mailto:hello@bypassai.online">hello@bypassai.online</a><!--/email_off--></li></ul></div>
+</div><p class="muted" style="color:#b9b29c">DraftLens is an independent editing tool. Not affiliated with Turnitin or any institution. Scores here are editing estimates and cannot prove or disprove authorship.</p>
+</div></footer><script src="/assets/app.js?v=a2a248d6" defer></script></body></html>
