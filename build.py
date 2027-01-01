@@ -67,7 +67,7 @@ page("/","DraftLens — Check your draft before you submit",
 </section>
 <section><h2>How the loop works</h2><div class="grid">
 <div class="card"><h3>1. Pre-check</h3><p>Sentence-by-sentence annotation, like a tutor's margin notes: stock phrases, even pacing, missing specifics.</p></div>
-<div class="card"><h3>2. Understand</h3><p>Plain-language guides to <a href="/ai-score-meaning/">what scores mean</a> and <a href="/ai-detection-false-positive/">why good writing gets flagged</a>.</p></div>
+<div class="card"><h3>2. Understand</h3><p>Plain-language guides to <a href="/ai-score-meaning/">what scores mean</a> and <a href="/ai-detection-false-positive/">ai detection false positives</a>.</p></div>
 <div class="card"><h3>3. Polish &amp; compare</h3><p>Clarity revision in three tones, with citations and terms protected, then a before/after band comparison.</p></div>
 </div></section>
 <section><h2>Questions</h2>
@@ -129,7 +129,7 @@ f'''<article class="wide"><h1>What an AI score means</h1>
 <p>An AI score is a probability-flavoured estimate from one model, trained on particular data, at one moment. Change the model, the text length, or a few sentences, and the number moves. That is why DraftLens reports <strong>bands with ranges</strong> instead of a single dramatic percentage.</p>
 <h2>Reading the bands</h2><p><strong>Low:</strong> few machine-like signals; the writing reads specific and varied. <strong>Mixed:</strong> some stock phrasing and even pacing; a light edit helps. <strong>High:</strong> many stock phrases and uniform pacing; revise the flagged sentences in your own words.</p>
 <h2>Why the same essay scores differently everywhere</h2><p>Systems differ in training data, thresholds, minimum lengths, and how they treat quotations and references. None of them observes you writing. Treat any single number as a weather report, not a court ruling.</p>
-<h2>What to do with a worrying score</h2><p>Do not chase the number. Add your evidence, examples, and reasoning; vary sentence rhythm naturally; keep drafts. If you are questioned, process evidence — notes, outlines, version history — matters far more than another detector's opinion. See <a href="/ai-detection-false-positive/">false positives</a>, <a href="/what-does-turnitin-ai-percentage-mean/">what a Turnitin AI percentage means</a>, and the <a href="/turnitin-ai-detector/">institutional detector guide</a>.</p></article>''')
+<h2>What to do with a worrying score</h2><p>Do not chase the number. Add your evidence, examples, and reasoning; vary sentence rhythm naturally; keep drafts. If you are questioned, process evidence — notes, outlines, version history — matters far more than another detector's opinion. See <a href="/ai-detection-false-positive/">ai detection false positives</a>, <a href="/what-does-turnitin-ai-percentage-mean/">what a Turnitin AI percentage means</a>, and the <a href="/turnitin-ai-detector/">institutional detector guide</a>.</p></article>''')
 page("/what-does-turnitin-ai-percentage-mean/","What does the Turnitin AI percentage mean? Bands, *%, and false positives",
  "What a Turnitin AI-writing percentage actually measures, how to read *% and each score band, why honest writing is flagged, and how to pre-check and polish your own draft.",
 f'''<article class="wide"><h1>What does the Turnitin AI percentage mean?</h1>
