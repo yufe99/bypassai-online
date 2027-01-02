@@ -12,7 +12,7 @@
 <header><div class="wrap"><a class="logo" href="/">Draft<b>Lens</b></a>
 <nav><a class="hide" href="/how-it-works/">How it works</a><a class="hide" href="/turnitin-ai-detector/">Score guide</a><a class="hide" href="/ai-detector-accuracy/">Accuracy</a><a class="hide" href="/what-ai-detector-do-colleges-use/">Colleges</a><a class="hide" href="/canvas-ai-detector/">Canvas</a>
 <a href="/pricing/">Pricing</a><span id="auth"></span></nav></div></header>
-<main class="wrap"><article class="wide"><h1>AI detector accuracy: claims vs research</h1>
+<main class="wrap"><article class="wide"><h1>AI detector accuracy: vendor claims vs research</h1>
 <p class="lede">Vendors advertise 99%. Independent studies measure far less. Get a second opinion on your own draft below, then read the evidence.</p><section class="tool" id="tool"><div class="tabs">
 <button class="tab on" data-tab="check">Pre-check</button><button class="tab" data-tab="polish">Polish</button></div>
 <label for="draft"><strong>Your draft</strong></label>
@@ -50,7 +50,38 @@
 <li>Liang, W. et al. (2023). GPT detectors are biased against non-native English writers. <em>Patterns</em>, 4(7), 100779. DOI: 10.1016/j.patter.2023.100779</li>
 <li>Turnitin, AI writing detection capabilities FAQs (vendor documentation): false-positive rate under 1% for documents with over 20% AI writing; asterisk for 1–19%.</li>
 <li>GPTZero, benchmarking page (vendor documentation): 99% accuracy claim, false positives no more than 1%.</li></ul>
-</article></main>
+</article><article class="wide"><h2>Accuracy is a word that hides four different questions</h2>
+<p>Ask about ai detector accuracy and you will often get a confident percentage within seconds. The problem is that the number rarely tells you what was counted, on what kind of writing, at what threshold, or with what cost for being wrong. Accuracy on long, unedited machine text is one question. Accuracy on a short student reflection is another. Accuracy on writing by a student working in a second language, or on a lab report full of standard phrases, is another again. Until those conditions are named, ai detector accuracy is less a measurement than a mood.</p>
+<h3>False positives and false negatives are not the same failure</h3>
+<p>A false positive flags human writing as if it were machine-made. For a student, that can mean a frightening email and a meeting about work they honestly did. A false negative misses machine-made text. For an institution, that can mean a policy that looks enforced but is not. When vendors quote ai detector accuracy as one blended number, they hide the trade-off between those two errors. Tighten the threshold and you may catch more generated text while flagging more honest writers. Loosen it and the reverse happens. There is no setting that makes the trade-off disappear, only choices about which mistake you would rather make.</p>
+<h2>Why short and formulaic writing breaks detectors</h2>
+<p>Detectors look for statistical patterns, and patterns need material. A short answer, a caption, a set of bullet points, or a paragraph of standard procedure gives a system very little to work with, so small quirks swing the estimate. Formulaic writing creates the opposite problem: it genuinely is predictable. Lab methods, legal boilerplate, business emails, and textbook definitions are supposed to sound like everyone else's. When ai detector accuracy is tested on essays and then applied to a methods section, the mismatch is doing the damage, not the student.</p>
+<ul>
+<li>Short texts: fewer sentences means each predictable phrase weighs more in the estimate.</li>
+<li>List-heavy drafts: definitions and summaries read flat because the genre is flat.</li>
+<li>Heavily edited writing: aggressive grammar correction can smooth out the irregularities detectors associate with humans.</li>
+<li>Second-language writing: careful, textbook-shaped sentences can look statistical even when the thinking is entirely the student's.</li>
+<li>Translated or dictated drafts: the surface rhythm may not match the writer's usual voice, for innocent reasons.</li>
+</ul>
+<p>None of this means detectors are useless. It means ai detector accuracy has edges, and student writing lives near several of them. The sensible response is not to worship the score or to dismiss it, but to use it as one signal among others: draft history, source quality, prompt fit, and whether the writer can explain the work. That is how careful instructors already treat these reports, and it is how you should treat a pre-check on your own draft.</p>
+<h2>How to read a score without fooling yourself</h2>
+<ol>
+<li>Ask what the number represents. Similarity to other sources and an AI-writing estimate are different measurements wearing similar percentage costumes.</li>
+<li>Look at the passages, not just the headline. A flag on quotations and references is a citation task. A flag on your central argument is a writing task.</li>
+<li>Consider the genre. Standard phrases in a methods or definitions section are expected; vagueness in your analysis is worth revising.</li>
+<li>Compare with your own baseline. If the flagged draft reads nothing like your classwork, that gap is worth understanding before anyone else points at it.</li>
+<li>Decide what would actually improve the paper: a specific example, a checked source, a clearer claim. Revise for that, then stop.</li>
+</ol>
+<p>Used this way, a pre-check is honest work. DraftLens checks your draft and helps you polish passages that read generic, so you submit clearer writing you can defend. It does not guarantee any score in any other system, because ai detector accuracy varies between tools, texts, and settings, and anyone promising otherwise is selling certainty they do not have. Start with the <a href="/ai-checker/">AI checker</a> and read the result alongside <a href="/ai-score-meaning/">what an AI score means</a>.</p>
+<h3>Test a detector the way a skeptic would</h3>
+<p>If you want to understand ai detector accuracy instead of taking it on faith, run a small, honest experiment on your own writing. Take a paragraph you wrote before these tools existed, or one from a timed class exercise, and see how it is judged. Take a set of definitions you wrote for revision notes. Take a polished paragraph you edited heavily for grammar. Notice how the estimates move, and how little they know about your actual process. That five-minute exercise teaches more than a vendor banner, because it shows you the gap between a statistical guess and the truth you happen to know.</p>
+<h2>Frequently asked questions</h2>
+<h3>What is a good ai detector accuracy rate?</h3>
+<p>There is no single rate that answers the question well, because accuracy depends on text length, genre, language background, and threshold settings. Ask instead how a tool performs on writing like yours, and how it balances false positives against false negatives. A claim without those conditions is marketing, not measurement.</p>
+<h3>Why do different checkers give different scores?</h3>
+<p>They use different models, training data, and thresholds, and they slice your text into passages differently. Disagreement is normal, and it is itself information: ai detector accuracy is an estimate with edges, not a reading from a thermometer. Chasing agreement from every checker usually makes the writing worse.</p>
+<h3>Can I improve my paper without gaming the score?</h3>
+<p>Yes, and that is the point of a lawful pre-check. Add specific evidence, check citations, replace generic transitions with real reasoning, and polish sentences that are genuinely tangled. See <a href="/how-it-works/">how DraftLens works</a> for a workflow built around revision rather than promises.</p></article></main>
 <footer><div class="wrap"><div class="foot">
 <div><h4>Tools</h4><ul><li><a href="/ai-detector/">AI detector pre-check</a></li><li><a href="/ai-checker/">AI checker</a></li><li><a href="/polish/">Text polisher</a></li></ul></div>
 <div><h4>Guides</h4><ul><li><a href="/turnitin-ai-detector/">Turnitin AI detector, explained</a></li><li><a href="/what-ai-detector-do-colleges-use/">What AI detector do colleges use?</a></li><li><a href="/canvas-ai-detector/">Canvas AI detector</a></li><li><a href="/ai-score-meaning/">What an AI score means</a></li><li><a href="/ai-detector-accuracy/">AI detector accuracy</a></li><li><a href="/ai-detection-false-positive/">False positives</a></li><li><a href="/how-it-works/">How it works</a></li></ul></div>
